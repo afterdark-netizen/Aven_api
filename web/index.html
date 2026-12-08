@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="description" content="AVEN, your intelligent workspace.">
+  <title>AVEN — Your intelligent workspace</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090b10;--panel:#10141c;--panel2:#151b25;--line:#242c39;--muted:#8b96a8;--text:#f2f5fa;--accent:#b8f36b;--accent2:#d9ffad;--danger:#ff8c8c}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer}
+    .app{min-height:100dvh;display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1600px;margin:auto}
+    .sidebar{border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:26px;background:#0c0f15}
+    .brand{display:flex;align-items:center;gap:11px;padding:0 8px}.brand-mark{width:36px;height:36px;border:1px solid #536b3d;border-radius:12px;display:grid;place-items:center;color:var(--accent);font-weight:800;font-size:18px;box-shadow:0 0 25px #b8f36b12}.brand-name{font-size:17px;font-weight:800;letter-spacing:.19em}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.12em}
+    .new-chat{border:1px solid #3b4b31;background:#172016;color:var(--accent2);border-radius:12px;padding:12px 14px;text-align:left;font-weight:650}.new-chat:hover{background:#1d2a19}
+    .nav-label{font-size:10px;letter-spacing:.16em;color:#687487;padding:0 9px;margin-bottom:8px}.nav-item{width:100%;border:0;background:transparent;color:#aab4c3;text-align:left;padding:10px 11px;border-radius:9px;display:flex;gap:10px;align-items:center}.nav-item.active,.nav-item:hover{background:#171e29;color:var(--text)}.nav-icon{width:18px;text-align:center;color:var(--accent)}
+    .sidebar-bottom{margin-top:auto}.profile{border-top:1px solid var(--line);padding:17px 8px 0;display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;background:#263126;color:var(--accent);display:grid;place-items:center;font-weight:700}.profile small{display:block;color:var(--muted);font-size:11px}
+    .main{min-width:0;display:flex;flex-direction:column;min-height:100dvh}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.top-title{font-size:13px;color:#cbd3df}.top-actions{display:flex;gap:10px;align-items:center}.status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);padding:7px 10px;border:1px solid var(--line);border-radius:99px}.dot{width:7px;height:7px;border-radius:50%;background:#d7a45e}.dot.online{background:var(--accent);box-shadow:0 0 9px #b8f36b88}.icon-btn{width:36px;height:36px;border:1px solid var(--line);background:var(--panel);color:#cbd3df;border-radius:10px}
+    .content{width:min(900px,100%);margin:0 auto;padding:34px 28px 24px;display:flex;flex-direction:column;flex:1}.welcome{margin:auto 0 28px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--accent);font-weight:700}.welcome h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.045em;margin:13px 0 12px;font-weight:650}.welcome h1 span{color:var(--accent)}.welcome p{color:var(--muted);max-width:520px;margin:0;font-size:14px}
+    .suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}.suggestion{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:left;color:var(--text);min-height:74px}.suggestion:hover{border-color:#607a48;background:#141b16}.suggestion strong{display:block;font-size:12px;margin-bottom:4px}.suggestion span{font-size:11px;color:var(--muted)}
+    .messages{display:flex;flex-direction:column;gap:20px;padding:10px 0 28px}.message{display:flex;gap:12px;align-items:flex-start;max-width:100%}.message.user{flex-direction:row-reverse}.message-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;background:#1c2718;color:var(--accent);font-size:12px;font-weight:800}.message.user .message-avatar{background:#202938;color:#cbd8f0}.bubble{max-width:min(690px,calc(100% - 45px));padding:12px 15px;border:1px solid var(--line);background:var(--panel);border-radius:4px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.message.user .bubble{background:#19212d;border-radius:14px 4px 14px 14px}.message.error .bubble{border-color:#693d42;color:#ffc2c2}.composer-wrap{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(transparent,var(--bg) 18%)}.composer{border:1px solid #343e4d;background:#111720;border-radius:16px;padding:12px 13px 10px;box-shadow:0 12px 40px #0005}.composer textarea{width:100%;resize:none;min-height:52px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);padding:5px 3px;font-size:14px}.composer textarea::placeholder{color:#778396}.composer-foot{display:flex;align-items:center;justify-content:space-between}.hint{font-size:10px;color:#758195}.send{border:0;border-radius:10px;background:var(--accent);color:#11170d;font-weight:800;padding:9px 16px}.send:disabled{opacity:.45;cursor:not-allowed}.disclaimer{text-align:center;color:#657184;font-size:10px;padding:11px 0 0}
+    .mobile-brand{display:none}.modal-backdrop{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal-backdrop.open{display:flex}.modal{width:min(440px,100%);background:#111720;border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 20px 80px #0009}.modal h2{font-size:18px;margin:0 0 7px}.modal p{font-size:12px;color:var(--muted);margin:0 0 18px}.modal label{display:block;font-size:11px;color:#aab4c3;margin-bottom:7px}.modal input{width:100%;padding:12px;border:1px solid var(--line);background:#090d13;color:var(--text);border-radius:10px;outline:0}.modal input:focus{border-color:#718c55}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.secondary{border:1px solid var(--line);background:transparent;color:#c5cedb;border-radius:10px;padding:9px 13px}.save{border:0;background:var(--accent);color:#11170d;border-radius:10px;padding:9px 14px;font-weight:750}
+    @media(max-width:720px){.app{display:block}.sidebar{display:none}.main{min-height:100dvh}.topbar{height:60px;padding:0 15px}.mobile-brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.16em}.mobile-brand .brand-mark{width:29px;height:29px;border-radius:9px;font-size:15px}.content{padding:27px 16px 16px;min-height:calc(100dvh - 60px)}.welcome{margin:auto 0 22px}.welcome h1{font-size:37px}.suggestions{gap:8px}.suggestion{padding:12px;min-height:83px}.hint{max-width:190px}.status{font-size:10px}.messages{gap:16px}}
+    @media(max-width:380px){.suggestions{grid-template-columns:1fr}.welcome h1{font-size:32px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">A</div><div><div class="brand-name">AVEN</div><div class="brand-sub">INTELLIGENT WORKSPACE</div></div></div>
+    <button class="new-chat" id="newChat">＋ &nbsp; New conversation</button>
+    <div><div class="nav-label">WORKSPACE</div><button class="nav-item active"><span class="nav-icon">✳</span> Assistant</button><button class="nav-item" id="historyNav"><span class="nav-icon">◷</span> Recent chats</button></div>
+    <div class="sidebar-bottom"><div class="nav-label">PREFERENCES</div><button class="nav-item" id="settingsNav"><span class="nav-icon">⚙</span> API connection</button><div class="profile"><div class="avatar">Y</div><div><strong style="font-size:12px">Your workspace</strong><small>Personal edition</small></div></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="mobile-brand"><div class="brand-mark">A</div> AVEN</div>
+      <div class="top-title">Assistant <span style="color:#657184">/</span> New conversation</div>
+      <div class="top-actions"><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">API not connected</span></div><button class="icon-btn" id="settingsBtn" aria-label="API settings">⚙</button></div>
+    </header>
+    <section class="content">
+      <div class="welcome" id="welcome">
+        <div class="eyebrow">A NEW KIND OF WORKSPACE</div>
+        <h1>Think clearly.<br><span>Make things happen.</span></h1>
+        <p>I'm AVEN. Bring a question, an idea, or a task. We'll work through it together.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Help me plan my week and prioritize what matters."><strong>◷ &nbsp; Plan my week</strong><span>Turn a busy schedule into a clear plan</span></button>
+          <button class="suggestion" data-prompt="Explain a difficult topic in simple steps, with examples."><strong>✳ &nbsp; Learn something</strong><span>Break a complex idea into clear steps</span></button>
+          <button class="suggestion" data-prompt="Help me brainstorm and develop a new project idea."><strong>⌁ &nbsp; Explore an idea</strong><span>Shape a thought into a real project</span></button>
+          <button class="suggestion" data-prompt="Help me write a polished message. Ask me what it is for."><strong>▤ &nbsp; Write with me</strong><span>Draft, refine, and find the right words</span></button>
+        </div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <div class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea id="prompt" rows="2" placeholder="Message AVEN..." aria-label="Message AVEN"></textarea>
+          <div class="composer-foot"><span class="hint">AVEN's responses are generated by the connected API.</span><button class="send" id="sendBtn" type="submit">Send ↗</button></div>
+        </form>
+        <div class="disclaimer">AVEN is evolving. Verify important information before acting on it.</div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <h2 id="settingsTitle">Connect AVEN API</h2>
+    <p>Enter the base URL where your FastAPI backend is running. Example: https://your-api.example.com</p>
+    <label for="apiUrl">API base URL</label>
+    <input id="apiUrl" type="url" placeholder="https://your-api.example.com" autocomplete="url">
+    <div class="modal-actions"><button class="secondary" id="cancelSettings" type="button">Cancel</button><button class="save" id="saveSettings" type="button">Save & check</button></div>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const prompt = $('prompt'), messages = $('messages'), welcome = $('welcome');
+  const modal = $('settingsModal'), sendBtn = $('sendBtn');
+  let apiBase = localStorage.getItem('aven_api_base') || '';
+  let conversationId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'aven-' + Date.now();
+  let busy = false;
+
+  function setStatus(online, label) {
+    $('statusDot').classList.toggle('online', !!online);
+    $('statusText').textContent = label;
+  }
+  function openSettings() { $('apiUrl').value = apiBase; modal.classList.add('open'); }
+  function closeSettings() { modal.classList.remove('open'); }
+  function addMessage(role, text, isError = false) {
+    welcome.style.display = 'none';
+    const item = document.createElement('div');
+    item.className = 'message ' + role + (isError ? ' error' : '');
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.textContent = role === 'user' ? 'Y' : 'A';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.textContent = text;
+    item.append(avatar, bubble);
+    messages.append(item);
+    item.scrollIntoView({behavior:'smooth', block:'end'});
+    return bubble;
+  }
+  async function checkApi() {
+    if (!apiBase) { setStatus(false, 'API not connected'); return; }
+    setStatus(false, 'Checking API...');
+    try {
+      const response = await fetch(apiBase.replace(/\/$/, '') + '/health');
+      if (!response.ok) throw new Error('Health check returned ' + response.status);
+      const data = await response.json();
+      setStatus(data.status === 'ok', data.status === 'ok' ? 'API connected' : 'API unavailable');
+    } catch (error) {
+      setStatus(false, 'API unreachable');
+    }
+  }
+  async function sendMessage(text) {
+    const clean = text.trim();
+    if (!clean || busy) return;
+    if (!apiBase) { openSettings(); addMessage('assistant', 'Before I can reply, connect me to your AVEN API using the settings button.'); return; }
+    addMessage('user', clean);
+    prompt.value = '';
+    prompt.style.height = 'auto';
+    busy = true; sendBtn.disabled = true; sendBtn.textContent = 'Thinking…';
+    const pending = addMessage('assistant', 'Connecting to AVEN…');
+    try {
+      const response = await fetch(apiBase.replace(/\/$/, '') + '/v1/chat', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({message: clean, conversation_id: conversationId})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const detail = data.detail;
+        const message = typeof detail === 'string' ? detail : (detail && detail.message) || 'The API returned an error (' + response.status + ').';
+        throw new Error(message);
+      }
+      pending.textContent = data.assistant || 'The API returned an empty response.';
+    } catch (error) {
+      pending.textContent = error.message || 'Could not reach the AVEN API.';
+      pending.parentElement.classList.add('error');
+    } finally {
+      busy = false; sendBtn.disabled = false; sendBtn.textContent = 'Send ↗'; prompt.focus();
+    }
+  }
+  $('chatForm').addEventListener('submit', e => { e.preventDefault(); sendMessage(prompt.value); });
+  prompt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chatForm').requestSubmit(); } });
+  prompt.addEventListener('input', () => { prompt.style.height = 'auto'; prompt.style.height = Math.min(prompt.scrollHeight,180) + 'px'; });
+  document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => { prompt.value = button.dataset.prompt; prompt.focus(); }));
+  $('newChat').addEventListener('click', () => { messages.innerHTML = ''; welcome.style.display = ''; conversationId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'aven-' + Date.now(); });
+  $('settingsBtn').addEventListener('click', openSettings);
+  $('settingsNav').addEventListener('click', openSettings);
+  $('cancelSettings').addEventListener('click', closeSettings);
+  modal.addEventListener('click', e => { if (e.target === modal) closeSettings(); });
+  $('saveSettings').addEventListener('click', () => {
+    const value = $('apiUrl').value.trim().replace(/\/$/, '');
+    if (value && !/^https?:\/\//i.test(value)) { $('apiUrl').setCustomValidity('Enter a full URL starting with https:// or http://'); $('apiUrl').reportValidity(); return; }
+    $('apiUrl').setCustomValidity('');
+    apiBase = value; localStorage.setItem('aven_api_base', apiBase); closeSettings(); checkApi();
+  });
+  $('historyNav').addEventListener('click', () => addMessage('assistant', 'Conversation history is not enabled in this first interface build. We can add saved chats after the API connection is tested.'));
+  if (apiBase) checkApi();
+})();
+</script>
+</body>
+</html>

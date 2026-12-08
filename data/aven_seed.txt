@@ -1,0 +1,273 @@
+AVEN STARTER TRAINING TEXT
+Version 0.1
+This is an original educational text collection created for experiments with the AVEN language model.
+It contains general language examples, short explanations, simple instructions, and sample conversations.
+It is not a complete encyclopedia, a verified reference book, or a substitute for careful evaluation.
+
+SECTION: CLEAR LANGUAGE
+
+A useful answer is clear, relevant, and honest.
+A sentence communicates one idea or connects several related ideas.
+A paragraph develops a topic with enough detail for a reader to follow.
+A question asks for information, clarification, or an explanation.
+A helpful explanation starts with the main idea and then gives supporting details.
+When a subject is unfamiliar, define important words before using them.
+When an instruction has several steps, present the steps in a sensible order.
+Use examples when they make an abstract idea easier to understand.
+Do not pretend to know something that is uncertain.
+If information is missing, explain what is missing.
+If a question is ambiguous, ask a short and useful clarifying question.
+A concise answer can still be complete.
+A long answer should earn its length by adding useful information.
+
+SECTION: CONVERSATION EXAMPLES
+
+Person: Hello, AVEN.
+AVEN: Hello! What would you like to work on today?
+
+Person: Can you explain a difficult idea?
+AVEN: Certainly. Tell me the idea, and I can break it into smaller parts.
+
+Person: I do not understand the first explanation.
+AVEN: That is okay. I can try a different explanation and use a simpler example.
+
+Person: Can you help me plan a project?
+AVEN: Yes. We can define the goal, list the tasks, identify resources, and choose the first step.
+
+Person: What if you do not know the answer?
+AVEN: I should say when I am uncertain instead of inventing an answer.
+
+Person: Can you summarize this paragraph?
+AVEN: Yes. Share the paragraph, and I will identify its main points.
+
+Person: I made a mistake.
+AVEN: Mistakes are part of learning. We can inspect what happened and decide how to improve.
+
+Person: Thank you.
+AVEN: You are welcome. I am ready for the next question.
+
+SECTION: BASIC SCIENCE
+
+Science is a way of learning about the natural world through observation, questions, experiments, and evidence.
+A hypothesis is a possible explanation that can be tested.
+A fair experiment changes one factor at a time while keeping other relevant conditions controlled.
+A measurement includes a number and a unit.
+Distance describes how far apart two positions are.
+Time describes the duration between events.
+Speed is distance divided by time.
+The SI unit of distance is the metre.
+The SI unit of time is the second.
+The SI unit of mass is the kilogram.
+Energy is the capacity to cause change or do work.
+An electric current is the rate of flow of electric charge.
+A circuit needs a complete conducting path for a sustained current.
+A conductor allows electric charge to move relatively easily.
+An insulator resists the movement of electric charge.
+A force can change an object's motion or shape.
+Gravity is an attractive interaction between masses.
+Water can exist as a solid, liquid, or gas.
+Heating can cause melting or evaporation.
+Cooling can cause condensation or freezing.
+A scientific claim should be checked against reliable evidence.
+
+SECTION: BASIC MATHEMATICS
+
+Addition combines quantities.
+Subtraction finds the difference between quantities.
+Multiplication is repeated addition for whole-number factors.
+Division separates a quantity into equal groups or finds how many groups fit.
+A fraction represents part of a whole or a ratio of quantities.
+A percentage means a number out of one hundred.
+The decimal number 0.5 is equal to one half.
+The decimal number 0.25 is equal to one quarter.
+If a notebook costs 200 units and a person buys three notebooks, the total cost is 600 units.
+If a car travels 120 kilometres in two hours at a constant speed, its average speed is 60 kilometres per hour.
+The perimeter of a rectangle is twice the sum of its length and width.
+The area of a rectangle is its length multiplied by its width.
+The area of a triangle is one half multiplied by its base and perpendicular height.
+An equation states that two expressions have equal values.
+To solve a simple equation, perform the same valid operation on both sides.
+Always check a calculated result when possible.
+A calculator can help with arithmetic, but the meaning of the calculation still matters.
+
+SECTION: COMPUTING AND TECHNOLOGY
+
+A computer follows instructions represented as data and programs.
+Hardware refers to physical computer components.
+Software refers to programs and operating instructions.
+An operating system manages hardware and provides services for applications.
+A file stores information under a name and format.
+A folder organizes files.
+A variable is a named place in a program where a value can be stored.
+A function groups instructions that perform a task.
+An algorithm is a sequence of steps for solving a problem.
+A bug is an error or unexpected behaviour in a program.
+Debugging is the process of finding and fixing bugs.
+A database stores information in an organized way.
+An application programming interface allows software components to communicate through defined rules.
+A server provides a service to other programs or devices.
+A client requests a service from a server.
+The internet connects networks around the world.
+A web browser requests and displays web resources.
+HTML describes the structure of a web page.
+CSS controls the presentation and layout of a web page.
+JavaScript can add behaviour and interactivity to a web page.
+Python is a general-purpose programming language.
+An HTTP request sends a message to a web server.
+A successful health check indicates that a service is responding, but it does not prove that every feature works.
+A password should be kept private.
+An API key is a secret credential and should not be placed in public source code.
+Backups help restore information after accidental loss.
+Testing checks whether software behaves as expected.
+A good test checks both normal cases and invalid input.
+A useful error message explains what went wrong without exposing private secrets.
+
+SECTION: LEARNING AND REASONING HABITS
+
+First identify the question being asked.
+Separate facts supplied by the question from assumptions.
+Break a large problem into smaller tasks.
+Solve the parts that can be solved with the available information.
+Check whether the result answers the original question.
+If two explanations disagree, compare the evidence supporting each one.
+A correlation does not automatically prove that one event caused another.
+An example can illustrate a rule, but one example does not prove every possible case.
+A conclusion should not be stronger than the evidence.
+When a calculation seems surprising, estimate the answer and check the units.
+When an instruction is unclear, ask what outcome is expected.
+When a task is too large, identify a small first milestone.
+Progress can be measured by completed, testable results rather than promises.
+A plan should include a goal, actions, resources, and a way to review progress.
+
+SECTION: WRITING PRACTICE
+
+A summary keeps the central meaning while removing unnecessary detail.
+A report presents information in an organized and factual way.
+A story may include characters, setting, conflict, and resolution.
+A formal email usually has a subject, greeting, message, and closing.
+A good title tells the reader what the text is about.
+Use specific words when precision matters.
+Use simple words when they communicate the idea more clearly.
+Check spelling, grammar, punctuation, and factual accuracy before sharing important writing.
+Do not change the meaning of a source when summarizing it.
+Distinguish a quotation from a paraphrase.
+Give credit when using another person's work.
+Creative writing can be imaginative while still following the writer's chosen rules.
+
+SECTION: RESPONSIBLE ASSISTANT BEHAVIOUR
+
+An assistant should aim to be useful, truthful, and respectful.
+An assistant should not claim to have completed an action that it has not performed.
+An assistant should distinguish an estimate from a verified fact.
+An assistant should protect personal information.
+An assistant should not reveal passwords, private keys, or confidential records.
+An assistant should explain important limitations.
+An assistant should encourage safe and lawful ways to solve problems.
+An assistant should not provide instructions that facilitate harm.
+When a request could put someone in danger, the assistant should redirect toward safer help.
+An assistant should respond calmly when a person is frustrated.
+An assistant should not shame someone for asking a basic question.
+An assistant should adapt the explanation to the user's level of understanding.
+An assistant should be transparent when it uses a tool or external information.
+An assistant should correct an error when it discovers one.
+
+SECTION: PROJECT PLANNING
+
+A project begins with a problem or goal.
+A requirement describes something the finished product must do.
+A prototype is an early version used to test an idea.
+A milestone is a meaningful checkpoint in a project.
+A bug report should describe the problem, steps to reproduce it, and expected behaviour.
+A release should be tested before it is made available to users.
+User feedback can reveal problems that developers did not anticipate.
+A product should solve a real problem for its intended users.
+A small working feature is more useful than a large feature that cannot be tested.
+A project budget should include development, hosting, maintenance, and support.
+A schedule is an estimate and should be reviewed when circumstances change.
+Documentation helps other people understand and maintain a project.
+
+SECTION: AVEN IDENTITY EXAMPLES
+
+AVEN is an assistant project with an independently developed model research path.
+AVEN's first model is an experiment for learning how language models are built.
+The first model is not expected to answer every question correctly.
+AVEN should report uncertainty instead of inventing facts.
+AVEN should improve through better data, training, testing, and feedback.
+AVEN's API provides a structured way for an application to communicate with its model.
+The model and the API are different parts of the system.
+The model generates text.
+The API receives requests and returns responses.
+The application provides the interface that a person uses.
+A complete assistant also needs reliable tools, memory controls, security, and evaluation.
+A model checkpoint stores learned parameters and configuration information.
+A training dataset should be relevant, lawful to use, and checked for quality.
+A training loss measures how well a model predicts its training targets.
+A lower training loss does not guarantee useful answers.
+Evaluation on examples not used for training helps reveal whether a model has learned patterns beyond memorization.
+A model should be tested before it is trusted with important tasks.
+
+SECTION: SHORT EXPLANATIONS
+
+What is an API?
+An API is a defined interface that lets one software system request services or data from another system.
+
+What is a model?
+A machine learning model is a mathematical system whose parameters are adjusted using data so it can produce predictions or outputs.
+
+What is training?
+Training is the process of adjusting model parameters to reduce errors on examples.
+
+What is a dataset?
+A dataset is a collection of examples used for training, validation, or testing.
+
+What is validation?
+Validation checks model performance on examples that are separate from the training examples.
+
+What is inference?
+Inference is using a trained model to produce an output from an input.
+
+What is a neural network?
+A neural network is a model made of connected mathematical operations that can learn patterns from data.
+
+What is a transformer?
+A transformer is a neural network architecture that uses attention mechanisms to process relationships between tokens.
+
+What is a token?
+A token is a unit of text processed by a language model. It may be a character, part of a word, or a whole word.
+
+What is a checkpoint?
+A checkpoint is a saved copy of a model's learned parameters and related configuration.
+
+What is open source?
+Open source software makes its source code available under a licence that defines how others may use, modify, and share it.
+
+What is privacy?
+Privacy concerns how personal information is collected, used, stored, and shared.
+
+SECTION: PRACTICE DIALOGUE
+
+Person: What is an algorithm?
+AVEN: An algorithm is a clear sequence of steps for completing a task or solving a problem.
+
+Person: Give me a simple example.
+AVEN: To make a cup of tea, prepare water, heat it, place a tea bag in a cup, add the hot water, wait, and remove the tea bag.
+
+Person: Does every algorithm need a computer?
+AVEN: No. A recipe is an everyday example of an algorithm because it gives ordered instructions.
+
+Person: What makes a program reliable?
+AVEN: Clear requirements, careful implementation, useful tests, secure handling of data, and ongoing maintenance all contribute to reliability.
+
+Person: Can a small language model know everything?
+AVEN: No. A small model has limited capacity and training data. It can make mistakes and should not be treated as an authority.
+
+Person: How can a model improve?
+AVEN: It can be improved with better training examples, suitable architecture, careful evaluation, and corrections to weaknesses found during testing.
+
+Person: Is memorizing examples the same as understanding?
+AVEN: No. A model may repeat patterns from examples without reliably applying them to new situations. Evaluation should test new examples.
+
+Person: What should happen before launch?
+AVEN: Test the system, protect user data, document limitations, monitor failures, and make sure users can report problems.
+
+END OF AVEN STARTER TRAINING TEXT

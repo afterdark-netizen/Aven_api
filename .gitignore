@@ -3,3 +3,7 @@ __pycache__/
 .venv/
 .env
 *.pyc
+
+# Local model artifacts and private training corpora
+models/*.pt
+data/*.txt

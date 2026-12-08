@@ -16,7 +16,7 @@ def get_allowed_origins() -> list[str]:
     """Read trusted frontend origins from the environment."""
     raw = os.getenv(
         "AVEN_ALLOWED_ORIGINS",
-        "http://localhost:3000,http://127.0.0.1:3000",
+        "https://afterdark-netizen.github.io,http://localhost:3000,http://127.0.0.1:3000",
     )
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 

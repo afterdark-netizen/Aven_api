@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+<title id="title">AVEN orbital A mark</title>
+<defs>
+  <linearGradient id="metal" x1="30" y1="25" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#c9b7ff"/><stop offset="1" stop-color="#8050ff"/></linearGradient>
+  <linearGradient id="violet" x1="20" y1="30" x2="230" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#d9baff"/><stop offset=".5" stop-color="#9b45ff"/><stop offset="1" stop-color="#6425d9"/></linearGradient>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="128" cy="128" r="111" fill="#100b1d" stroke="#6e39bd" stroke-opacity=".55" stroke-width="2"/>
+<circle cx="128" cy="128" r="98" fill="none" stroke="#9d60ff" stroke-opacity=".22" stroke-width="1.5"/>
+<path d="M51 190 119 43q4-9 10 0l76 147h-31l-49-100-45 100z" fill="url(#metal)" stroke="#f0e8ff" stroke-width="2" stroke-linejoin="round"/>
+<path d="m96 150 32-65 33 65h-25l-8-17-8 17z" fill="#171022"/>
+<path d="M26 128c40-59 154-78 207-25 25 25-7 53-42 62-52 14-123 3-158-14" fill="none" stroke="url(#violet)" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M26 128c40-59 154-78 207-25" fill="none" stroke="#f4eaff" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+<path d="m128 104 5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#fff" filter="url(#glow)"/>
+</svg>

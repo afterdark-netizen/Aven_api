@@ -1,14 +1,42 @@
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.auth import Base, get_db
 from app.main import app
 
+test_engine = create_engine(
+    "sqlite://",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+TestingSession = sessionmaker(bind=test_engine, autoflush=False, autocommit=False)
+
+
+def override_get_db():
+    with TestingSession() as session:
+        yield session
+
+
+app.dependency_overrides[get_db] = override_get_db
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def reset_database(monkeypatch):
+    Base.metadata.drop_all(bind=test_engine)
+    Base.metadata.create_all(bind=test_engine)
+    monkeypatch.setenv("AVEN_AUTH_SECRET", "test-secret-that-is-at-least-32-characters-long")
+    yield
 
 
 def test_root():
     response = client.get("/")
     assert response.status_code == 200
     assert response.json()["name"] == "AVEN API"
-    assert response.json()["version"] == "0.3.0"
+    assert response.json()["version"] == "0.4.0"
 
 
 def test_health():
@@ -34,4 +62,59 @@ def test_chat_explains_missing_checkpoint():
 
 def test_chat_rejects_empty_message():
     response = client.post("/v1/chat", json={"message": ""})
+    assert response.status_code == 422
+
+
+def test_register_login_and_current_user():
+    registration = client.post(
+        "/v1/auth/register",
+        json={"email": "User@example.com", "password": "a-long-test-password"},
+    )
+    assert registration.status_code == 201
+    body = registration.json()
+    assert body["user"]["email"] == "user@example.com"
+    assert body["token_type"] == "bearer"
+    assert "password" not in body
+    assert "password_hash" not in body
+
+    profile = client.get(
+        "/v1/auth/me",
+        headers={"Authorization": f"Bearer {body['access_token']}"},
+    )
+    assert profile.status_code == 200
+    assert profile.json()["id"] == body["user"]["id"]
+
+    login = client.post(
+        "/v1/auth/login",
+        json={"email": "user@example.com", "password": "a-long-test-password"},
+    )
+    assert login.status_code == 200
+
+
+def test_duplicate_email_is_rejected():
+    payload = {"email": "user@example.com", "password": "a-long-test-password"}
+    assert client.post("/v1/auth/register", json=payload).status_code == 201
+    duplicate = client.post("/v1/auth/register", json=payload)
+    assert duplicate.status_code == 409
+    assert duplicate.json()["detail"]["code"] == "EMAIL_ALREADY_REGISTERED"
+
+
+def test_wrong_password_and_missing_auth_are_rejected():
+    client.post(
+        "/v1/auth/register",
+        json={"email": "user@example.com", "password": "a-long-test-password"},
+    )
+    wrong = client.post(
+        "/v1/auth/login",
+        json={"email": "user@example.com", "password": "wrong-password"},
+    )
+    assert wrong.status_code == 401
+    assert client.get("/v1/auth/me").status_code == 401
+
+
+def test_registration_requires_strong_password_length():
+    response = client.post(
+        "/v1/auth/register",
+        json={"email": "user@example.com", "password": "short"},
+    )
     assert response.status_code == 422

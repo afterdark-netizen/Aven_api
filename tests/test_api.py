@@ -8,7 +8,7 @@ def test_root():
     response = client.get("/")
     assert response.status_code == 200
     assert response.json()["name"] == "AVEN API"
-    assert response.json()["version"] == "0.2.0"
+    assert response.json()["version"] == "0.3.0"
 
 
 def test_health():
@@ -17,16 +17,16 @@ def test_health():
     assert response.json()["status"] == "ok"
 
 
-def test_models_endpoint_reports_unconfigured_aven_model():
+def test_models_endpoint_reports_aven_transformer():
     response = client.get("/v1/models")
     assert response.status_code == 200
     model = response.json()["data"][0]
-    assert model["id"] == "aven-foundation-model"
-    assert model["status"] == "not_configured"
+    assert model["id"] == "aven-tiny-transformer"
     assert model["ownership"] == "AVEN"
+    assert model["architecture"] == "character-level decoder-only Transformer"
 
 
-def test_chat_returns_clear_error_until_model_is_connected():
+def test_chat_explains_missing_checkpoint():
     response = client.post("/v1/chat", json={"message": "Hello AVEN"})
     assert response.status_code == 503
     assert response.json()["detail"]["code"] == "MODEL_NOT_CONFIGURED"

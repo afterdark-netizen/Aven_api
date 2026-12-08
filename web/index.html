@@ -77,7 +77,7 @@
   const prompt = $('prompt'), messages = $('messages'), welcome = $('welcome');
   const modal = $('settingsModal'), sendBtn = $('sendBtn');
   const HISTORY_KEY = 'aven_conversation_history_v1';
-  let apiBase = localStorage.getItem('aven_api_base') || '';
+  let apiBase = localStorage.getItem('aven_api_base') || 'https://aven-api-production-90e09858.up.railway.app';
   let chats = [];
   try {
     const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');

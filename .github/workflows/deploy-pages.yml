@@ -1,5 +1,7 @@
 name: Deploy AVEN interface
 
+# Run a fresh workflow after failed attempts; do not retry only the deploy job.
+
 on:
   push:
     branches: [main]

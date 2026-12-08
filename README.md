@@ -1,59 +1,167 @@
-# AVEN API
+# AVEN
 
-The backend and original-model research foundation for AVEN.
+AVEN is an independent AI assistant project. This repository contains its FastAPI backend, original-model research code, authentication foundation, and web interface.
 
-## Run the API
+> **Current stage:** AVEN is an early MVP under active development, not a production-ready service. The chat endpoint generates replies only when AVEN's own trained model checkpoint is available. Account authentication requires a configured database and signing secret.
+
+## Project components
+
+- **Web interface:** responsive browser interface in `web/`, deployed separately through GitHub Pages.
+- **Backend API:** Python and FastAPI in `app/`.
+- **Authentication:** AVEN-owned email/password registration and login using Argon2 password hashing and signed JWT access tokens.
+- **Original model research:** a small character-level Transformer implemented with PyTorch in `aven_engine/`.
+- **Tests:** API and authentication tests in `tests/`.
+
+## Run the API locally
+
+Python 3.12 is recommended.
 
 ```bash
 python -m venv .venv
+
+# macOS / Linux
 source .venv/bin/activate
-pip install -r requirements.txt
+
+# Windows PowerShell
+# .venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Open port 8000 in the Codespaces Ports panel, then visit `/docs`.
+Open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for interactive API documentation, or [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) for the health check.
+
+The API can start without account storage configured. Registration and login will return a configuration error until the required database and secret are supplied.
+
+## Configuration
+
+Copy `.env.example` to `.env` and configure your environment. Never commit `.env`, database credentials, signing secrets, or other private values.
+
+| Variable | Purpose |
+| --- | --- |
+| `AVEN_ALLOWED_ORIGINS` | Comma-separated list of exact frontend origins allowed by CORS. |
+| `DATABASE_URL` | PostgreSQL connection string for account storage. |
+| `AVEN_AUTH_SECRET` | Private random secret of at least 32 characters used to sign access tokens. |
+| `AVEN_MODEL_PATH` | Optional model checkpoint path. Defaults to `models/aven-tiny.pt`. |
+
+Generate a signing secret locally:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Keep this value private. Set it in your hosting provider's environment settings, not in source code or chat messages.
+
+## Authentication API
+
+AVEN has its own authentication routes in `app/auth.py`. It does not depend on Firebase, Auth0, or a hosted third-party login API.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/v1/auth/register` | Create an account and return an access token. |
+| `POST` | `/v1/auth/login` | Verify credentials and return an access token. |
+| `GET` | `/v1/auth/me` | Return the signed-in user's account details. |
+
+Registration and login accept JSON:
+
+```json
+{
+  "email": "you@example.com",
+  "password": "a-password-at-least-12-characters"
+}
+```
+
+Registration requires a password between 12 and 128 characters. Email addresses are normalized to lowercase. Passwords are hashed with Argon2; plaintext passwords are not stored. Successful registration and login return a bearer access token that expires after 30 minutes.
+
+For the current-user endpoint, send the token in this header:
+
+```http
+Authorization: Bearer YOUR_ACCESS_TOKEN
+```
+
+Account endpoints require both a working `DATABASE_URL` and an `AVEN_AUTH_SECRET` of at least 32 characters. The initial implementation does not yet include refresh tokens, email verification, password reset, account recovery, or token revocation.
+
+## Chat API and model status
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/v1/models` | Report AVEN's model checkpoint status. |
+| `POST` | `/v1/chat` | Generate a reply when the local model checkpoint is available. |
+
+Example chat request:
+
+```json
+{
+  "message": "Help me plan my week.",
+  "conversation_id": "optional-client-conversation-id"
+}
+```
+
+The chat endpoint currently accepts a message and optional client conversation ID. It does **not** yet save messages to the cloud or associate chat history with authenticated accounts. The web interface currently keeps conversation history in that browser's local storage.
+
+If the model checkpoint is missing, `POST /v1/chat` returns `503 MODEL_NOT_CONFIGURED`. Having authentication does not mean the AI model is ready.
 
 ## AVEN's original model
 
-AVEN now has its own small character-level Transformer architecture in
-`aven_engine/`. It is implemented with PyTorch and does not call an external
-chat-completion API.
+AVEN includes an early character-level decoder-only Transformer in `aven_engine/`. This is original model code and does not call an external chat-completion API.
 
-Install its optional dependency:
+Install the optional PyTorch dependency:
 
 ```bash
-pip install -r requirements-model.txt
+python -m pip install -r requirements-model.txt
 ```
 
-Prepare a UTF-8 plain-text training file containing material you have permission
-to use, then train:
+Prepare a UTF-8 plain-text training file using material you have permission to use, then run:
 
 ```bash
 python -m aven_engine.train --data data/aven_seed.txt --steps 2000
 ```
 
-The default checkpoint path is `models/aven-tiny.pt`. You can change it with
-the `AVEN_MODEL_PATH` environment variable. Once a checkpoint exists, the API
-loads the model on the first chat request.
+The default checkpoint is `models/aven-tiny.pt`. Set `AVEN_MODEL_PATH` to use a different location. The API attempts to load the checkpoint when the first chat request arrives.
 
-**Important:** this is an educational first model, not a capable general-purpose
-assistant yet. Character-level models trained on small datasets usually produce
-weak or incoherent text. Better tokenization, larger curated datasets, evaluation,
-safety training and substantial compute will be needed for later generations.
-Do not put private, confidential or copyrighted training material in the repo.
-Model checkpoints and local text datasets are excluded by `.gitignore`.
+**Model limitation:** this is an educational first model, not yet a capable general-purpose assistant. A small character-level model trained on a small dataset will usually produce limited or incoherent text. Stronger generations will require better tokenization, larger carefully curated datasets, evaluation, safety work, and significantly more compute. Do not add private, confidential, or copyrighted training material without permission. Local datasets and model checkpoints are excluded by `.gitignore`.
 
-## Endpoints
+## Run the tests
 
-- `GET /` API information
-- `GET /health` health check
-- `GET /v1/models` AVEN model status
-- `POST /v1/chat` text generation when a trained checkpoint is available
-- `GET /docs` interactive API documentation
+```bash
+python -m pip install -r requirements.txt
+pytest
+```
 
-## Development and production
+GitHub Actions runs the repository's automated test workflow when changes are pushed.
 
-The API is not production-ready. Before public launch, add authentication,
-rate limits, usage controls, logging, monitoring, abuse prevention and a
-production secret-management system. Configure `AVEN_ALLOWED_ORIGINS` with
-the exact frontend origins. Never commit secrets.
+## Deployment
+
+The frontend and backend are deployed separately:
+
+- **Web interface:** [AVEN on GitHub Pages](https://afterdark-netizen.github.io/Aven_api/)
+- **Backend:** the FastAPI service can be deployed as a web service using the included `render.yaml`.
+
+For a backend deployment, configure these private environment variables in the hosting provider:
+
+- `DATABASE_URL`: a PostgreSQL database connection string.
+- `AVEN_AUTH_SECRET`: a randomly generated secret of at least 32 characters.
+- `AVEN_ALLOWED_ORIGINS`: the exact deployed frontend origin, for example `https://afterdark-netizen.github.io`.
+
+The included Render configuration specifies the free web-service plan where available. Provider plans, availability, and limits can change. A deployed health endpoint only confirms that the API process is responding; it does not confirm that account storage or the AI model is configured.
+
+After the backend is deployed, set its base URL in the web interface's API settings.
+
+## Current development roadmap
+
+1. Complete and verify the backend authentication foundation.
+2. Deploy the API and configure PostgreSQL and private environment variables.
+3. Add sign-up and login screens to the web interface.
+4. Implement authenticated cloud conversation history with per-user access controls.
+5. Connect and evaluate AVEN's own model runtime.
+6. Add production protections such as rate limiting, usage controls, monitoring, abuse prevention, database migrations, password recovery, and a secure token lifecycle.
+
+## Security
+
+- Never commit real secrets, passwords, database URLs, or private training data.
+- Use HTTPS for deployed services.
+- Restrict CORS to trusted frontend origins.
+- Keep account and conversation data scoped to the authenticated user when cloud history is introduced.
+- Review authentication, rate limiting, logging, monitoring, backups, and recovery before opening the service to public use.
+
+AVEN is being built step by step: its own interface, backend, account system, and eventually its own increasingly capable model.

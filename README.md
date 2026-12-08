@@ -180,6 +180,17 @@ These are planning prices, not published offers. Yearly prices and discounts wil
 - Provide users with a clear plan, billing, and cancellation view.
 - Keep payment secrets in private hosting environment variables. Never commit keys to Git or paste them into chat.
 
+## Subscription centre interface
+
+The web interface now includes an initial Plans & Billing screen with:
+- Free, Plus, Pro, and Business plan cards.
+- A working monthly/yearly display switch.
+- The proposed 14-day Pro trial information.
+- Clear messaging that prices are proposals and yearly prices are not yet set.
+- Explicit notices that checkout and trial activation are not live and this screen does not collect payments.
+
+This is a frontend milestone only. It does not create subscriptions, start trials, process payments, or grant premium entitlements. Those require authenticated accounts, database-backed subscription records, payment-provider integration, verified webhooks, and server-side entitlement checks.
+
 ## Current development roadmap
 
 1. Complete and verify the backend authentication foundation.

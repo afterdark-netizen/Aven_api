@@ -30,7 +30,7 @@ def main():
     data = torch.tensor([char_to_id[char] for char in text], dtype=torch.long)
     split = int(len(data) * 0.9)
     train_data, validation_data = data[:split], data[split:]
-    if len(validation_data) <= args.context:
+    if len(validation_data) <= args.context + 1:
         raise SystemExit("Provide more text so a validation split can be created.")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

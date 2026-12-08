@@ -121,6 +121,7 @@ def current_user(
 
 @router.post("/register", response_model=TokenResponse, status_code=201)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+    _token_secret()  # Fail before writing an account if token signing is not configured.
     email = str(payload.email).strip().lower()
     user = User(email=email, password_hash=password_hash.hash(payload.password))
     db.add(user)

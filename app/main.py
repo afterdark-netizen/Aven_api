@@ -5,7 +5,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-APP_VERSION = "0.3.0"
+from app.auth import initialize_database, router as auth_router
+
+APP_VERSION = "0.4.0"
 MODEL_PATH = Path(os.getenv("AVEN_MODEL_PATH", "models/aven-tiny.pt"))
 _runtime = None
 
@@ -25,6 +27,12 @@ app = FastAPI(
     version=APP_VERSION,
 )
 
+
+@app.on_event("startup")
+def startup():
+    initialize_database()
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_allowed_origins(),
@@ -32,6 +40,7 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "Authorization"],
 )
+app.include_router(auth_router)
 
 
 class ChatRequest(BaseModel):

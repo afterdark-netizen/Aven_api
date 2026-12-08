@@ -29,7 +29,7 @@ Prepare a UTF-8 plain-text training file containing material you have permission
 to use, then train:
 
 ```bash
-python -m aven_engine.train --data data/your_training_text.txt --steps 2000
+python -m aven_engine.train --data data/aven_seed.txt --steps 2000
 ```
 
 The default checkpoint path is `models/aven-tiny.pt`. You can change it with

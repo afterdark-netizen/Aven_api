@@ -11,3 +11,7 @@ services:
         value: 3.12.8
       - key: AVEN_ALLOWED_ORIGINS
         value: https://afterdark-netizen.github.io
+      - key: DATABASE_URL
+        sync: false
+      - key: AVEN_AUTH_SECRET
+        sync: false

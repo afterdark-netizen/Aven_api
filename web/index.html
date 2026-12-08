@@ -15,7 +15,7 @@
     .brand{display:flex;align-items:center;gap:11px;padding:0 8px}.brand-mark{width:42px;height:42px;border:1px solid #583b83;border-radius:13px;display:grid;place-items:center;background:#130d20;box-shadow:0 0 25px #9b45ff24;overflow:hidden}.brand-mark img{width:100%;height:100%;object-fit:cover;display:block}.welcome-logo{width:82px;height:82px;display:block;margin:0 0 18px;filter:drop-shadow(0 0 18px #9b45ff38)}.brand-name{font-size:17px;font-weight:800;letter-spacing:.19em}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.12em}
     .new-chat{border:1px solid #3b4b31;background:#1b1428;color:var(--accent2);border-radius:12px;padding:12px 14px;text-align:left;font-weight:650}.new-chat:hover{background:#281b3a}
     .nav-label{font-size:10px;letter-spacing:.16em;color:#687487;padding:0 9px;margin-bottom:8px}.nav-item{width:100%;border:0;background:transparent;color:#aab4c3;text-align:left;padding:10px 11px;border-radius:9px;display:flex;gap:10px;align-items:center}.nav-item.active,.nav-item:hover{background:#171e29;color:var(--text)}.nav-icon{width:18px;text-align:center;color:var(--accent)}
-    .sidebar-bottom{margin-top:auto}.profile{border-top:1px solid var(--line);padding:17px 8px 0;display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;background:#2a1c3b;color:var(--accent);display:grid;place-items:center;font-weight:700}.profile small{display:block;color:var(--muted);font-size:11px}
+    .history-list{display:flex;flex-direction:column;gap:4px;margin:7px 0 0 28px;max-height:260px;overflow:auto}.history-entry{width:100%;border:0;background:transparent;color:#8995a7;text-align:left;padding:8px 9px;border-radius:8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.history-entry:hover,.history-entry.active{background:#171e29;color:var(--text)}.history-empty{padding:7px 9px;color:#687487;font-size:10px;line-height:1.5}.sidebar-bottom{margin-top:auto}.profile{border-top:1px solid var(--line);padding:17px 8px 0;display:flex;align-items:center;gap:10px}.avatar{width:34px;height:34px;border-radius:50%;background:#2a1c3b;color:var(--accent);display:grid;place-items:center;font-weight:700}.profile small{display:block;color:var(--muted);font-size:11px}
     .main{min-width:0;display:flex;flex-direction:column;min-height:100dvh}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.top-title{font-size:13px;color:#cbd3df}.top-actions{display:flex;gap:10px;align-items:center}.status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);padding:7px 10px;border:1px solid var(--line);border-radius:99px}.dot{width:7px;height:7px;border-radius:50%;background:#d7a45e}.dot.online{background:var(--accent);box-shadow:0 0 9px #ad78ff88}.icon-btn{width:36px;height:36px;border:1px solid var(--line);background:var(--panel);color:#cbd3df;border-radius:10px}
     .content{width:min(900px,100%);margin:0 auto;padding:34px 28px 24px;display:flex;flex-direction:column;flex:1}.welcome{margin:auto 0 28px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--accent);font-weight:700}.welcome h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.045em;margin:13px 0 12px;font-weight:650}.welcome h1 span{color:var(--accent)}.welcome p{color:var(--muted);max-width:520px;margin:0;font-size:14px}
     .suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}.suggestion{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:left;color:var(--text);min-height:74px}.suggestion:hover{border-color:#7650aa;background:#1b1428}.suggestion strong{display:block;font-size:12px;margin-bottom:4px}.suggestion span{font-size:11px;color:var(--muted)}
@@ -30,13 +30,13 @@
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark"><img src="aven-mark.svg" alt="AVEN logo"></div><div><div class="brand-name">AVEN</div><div class="brand-sub">INTELLIGENT WORKSPACE</div></div></div>
     <button class="new-chat" id="newChat">＋ &nbsp; New conversation</button>
-    <div><div class="nav-label">WORKSPACE</div><button class="nav-item active"><span class="nav-icon">✳</span> Assistant</button><button class="nav-item" id="historyNav"><span class="nav-icon">◷</span> Recent chats</button></div>
+    <div><div class="nav-label">WORKSPACE</div><button class="nav-item active"><span class="nav-icon">✳</span> Assistant</button><button class="nav-item" id="historyNav"><span class="nav-icon">◷</span> Recent chats</button><div class="history-list" id="historyList" aria-label="Saved conversations"></div></div>
     <div class="sidebar-bottom"><div class="nav-label">PREFERENCES</div><button class="nav-item" id="settingsNav"><span class="nav-icon">⚙</span> API connection</button><div class="profile"><div class="avatar">Y</div><div><strong style="font-size:12px">Your workspace</strong><small>Personal edition</small></div></div></div>
   </aside>
   <main class="main">
     <header class="topbar">
       <div class="mobile-brand"><div class="brand-mark"><img src="aven-mark.svg" alt=""></div> AVEN</div>
-      <div class="top-title">Assistant <span style="color:#657184">/</span> New conversation</div>
+      <div class="top-title">Assistant <span style="color:#657184">/</span> <span id="topConversationTitle">New conversation</span></div>
       <div class="top-actions"><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">API not connected</span></div><button class="icon-btn" id="settingsBtn" aria-label="API settings">⚙</button></div>
     </header>
     <section class="content">
@@ -76,17 +76,84 @@
   const $ = (id) => document.getElementById(id);
   const prompt = $('prompt'), messages = $('messages'), welcome = $('welcome');
   const modal = $('settingsModal'), sendBtn = $('sendBtn');
+  const HISTORY_KEY = 'aven_conversation_history_v1';
   let apiBase = localStorage.getItem('aven_api_base') || '';
+  let chats = [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    if (Array.isArray(stored)) chats = stored.filter(chat => chat && typeof chat.id === 'string' && Array.isArray(chat.messages));
+  } catch (_) { chats = []; }
   let conversationId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'aven-' + Date.now();
+  let currentChat = {id:conversationId,title:'New conversation',updatedAt:Date.now(),messages:[]};
   let busy = false;
 
+  function persistHistory() {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chats.slice(0,30))); }
+    catch (_) { addStorageWarning(); }
+  }
+  function addStorageWarning() {
+    setStatus(false, 'Storage nearly full');
+  }
+  function saveCurrentChat() {
+    if (!currentChat.messages.length) return;
+    currentChat.updatedAt = Date.now();
+    const index = chats.findIndex(chat => chat.id === currentChat.id);
+    if (index >= 0) chats[index] = currentChat;
+    else chats.unshift(currentChat);
+    chats.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    chats = chats.slice(0,30);
+    persistHistory();
+    renderHistory();
+  }
+  function renderHistory() {
+    const list = $('historyList');
+    if (!list) return;
+    list.replaceChildren();
+    if (!chats.length) {
+      const empty = document.createElement('div');
+      empty.className = 'history-empty';
+      empty.textContent = 'Your saved conversations will appear here.';
+      list.append(empty);
+      return;
+    }
+    chats.forEach(chat => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'history-entry' + (chat.id === currentChat.id ? ' active' : '');
+      button.textContent = chat.title || 'New conversation';
+      button.title = chat.title || 'New conversation';
+      button.addEventListener('click', () => loadChat(chat.id));
+      list.append(button);
+    });
+  }
+  function newConversation() {
+    saveCurrentChat();
+    conversationId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'aven-' + Date.now();
+    currentChat = {id:conversationId,title:'New conversation',updatedAt:Date.now(),messages:[]};
+    messages.replaceChildren();
+    welcome.style.display = '';
+    prompt.value = '';
+    renderHistory();
+    $('topConversationTitle').textContent = 'New conversation';
+  }
+  function loadChat(id) {
+    const chat = chats.find(item => item.id === id);
+    if (!chat) return;
+    currentChat = chat;
+    conversationId = chat.id;
+    messages.replaceChildren();
+    welcome.style.display = chat.messages.length ? 'none' : '';
+    chat.messages.forEach(item => addMessage(item.role,item.text,!!item.isError,false));
+    $('topConversationTitle').textContent = chat.title || 'Conversation';
+    renderHistory();
+  }
   function setStatus(online, label) {
     $('statusDot').classList.toggle('online', !!online);
     $('statusText').textContent = label;
   }
   function openSettings() { $('apiUrl').value = apiBase; modal.classList.add('open'); }
   function closeSettings() { modal.classList.remove('open'); }
-  function addMessage(role, text, isError = false) {
+  function addMessage(role, text, isError = false, save = true) {
     welcome.style.display = 'none';
     const item = document.createElement('div');
     item.className = 'message ' + role + (isError ? ' error' : '');
@@ -99,6 +166,14 @@
     item.append(avatar, bubble);
     messages.append(item);
     item.scrollIntoView({behavior:'smooth', block:'end'});
+    if (save) {
+      currentChat.messages.push({role,text,isError:!!isError});
+      if (role === 'user' && currentChat.title === 'New conversation') {
+        currentChat.title = text.length > 34 ? text.slice(0,34).trim() + '…' : text;
+        $('topConversationTitle').textContent = currentChat.title;
+      }
+      saveCurrentChat();
+    }
     return bubble;
   }
   async function checkApi() {
@@ -135,9 +210,13 @@
         throw new Error(message);
       }
       pending.textContent = data.assistant || 'The API returned an empty response.';
+      const last = currentChat.messages[currentChat.messages.length - 1];
+      if (last && last.role === 'assistant') { last.text = pending.textContent; saveCurrentChat(); }
     } catch (error) {
       pending.textContent = error.message || 'Could not reach the AVEN API.';
       pending.parentElement.classList.add('error');
+      const last = currentChat.messages[currentChat.messages.length - 1];
+      if (last && last.role === 'assistant') { last.text = pending.textContent; last.isError = true; saveCurrentChat(); }
     } finally {
       busy = false; sendBtn.disabled = false; sendBtn.textContent = 'Send ↗'; prompt.focus();
     }
@@ -146,9 +225,10 @@
   prompt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chatForm').requestSubmit(); } });
   prompt.addEventListener('input', () => { prompt.style.height = 'auto'; prompt.style.height = Math.min(prompt.scrollHeight,180) + 'px'; });
   document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => { prompt.value = button.dataset.prompt; prompt.focus(); }));
-  $('newChat').addEventListener('click', () => { messages.innerHTML = ''; welcome.style.display = ''; conversationId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'aven-' + Date.now(); });
+  $('newChat').addEventListener('click', newConversation);
   $('settingsBtn').addEventListener('click', openSettings);
   $('settingsNav').addEventListener('click', openSettings);
+  $('historyNav').addEventListener('click', () => { $('historyList').scrollIntoView({behavior:'smooth',block:'nearest'}); renderHistory(); });
   $('cancelSettings').addEventListener('click', closeSettings);
   modal.addEventListener('click', e => { if (e.target === modal) closeSettings(); });
   $('saveSettings').addEventListener('click', () => {
@@ -157,7 +237,7 @@
     $('apiUrl').setCustomValidity('');
     apiBase = value; localStorage.setItem('aven_api_base', apiBase); closeSettings(); checkApi();
   });
-  $('historyNav').addEventListener('click', () => addMessage('assistant', 'Conversation history is not enabled in this first interface build. We can add saved chats after the API connection is tested.'));
+  renderHistory();
   if (apiBase) checkApi();
 })();
 </script>

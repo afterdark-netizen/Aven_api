@@ -21,6 +21,19 @@
     .suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}.suggestion{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:left;color:var(--text);min-height:74px}.suggestion:hover{border-color:#7650aa;background:#1b1428}.suggestion strong{display:block;font-size:12px;margin-bottom:4px}.suggestion span{font-size:11px;color:var(--muted)}
     .messages{display:flex;flex-direction:column;gap:20px;padding:10px 0 28px}.message{display:flex;gap:12px;align-items:flex-start;max-width:100%}.message.user{flex-direction:row-reverse}.message-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;background:#1c2718;color:var(--accent);font-size:12px;font-weight:800}.message.user .message-avatar{background:#202938;color:#cbd8f0}.bubble{max-width:min(690px,calc(100% - 45px));padding:12px 15px;border:1px solid var(--line);background:var(--panel);border-radius:4px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.message.user .bubble{background:#19212d;border-radius:14px 4px 14px 14px}.message.error .bubble{border-color:#693d42;color:#ffc2c2}.composer-wrap{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(transparent,var(--bg) 18%)}.composer{border:1px solid #343e4d;background:#111720;border-radius:16px;padding:12px 13px 10px;box-shadow:0 12px 40px #0005}.composer textarea{width:100%;resize:none;min-height:52px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);padding:5px 3px;font-size:14px}.composer textarea::placeholder{color:#778396}.composer-foot{display:flex;align-items:center;justify-content:space-between}.hint{font-size:10px;color:#758195}.send{border:0;border-radius:10px;background:var(--accent);color:#11170d;font-weight:800;padding:9px 16px}.send:disabled{opacity:.45;cursor:not-allowed}.disclaimer{text-align:center;color:#657184;font-size:10px;padding:11px 0 0}
     .mobile-brand{display:none}.modal-backdrop{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}.modal-backdrop.open{display:flex}.modal{width:min(440px,100%);background:#111720;border:1px solid var(--line);border-radius:17px;padding:22px;box-shadow:0 20px 80px #0009}.modal h2{font-size:18px;margin:0 0 7px}.modal p{font-size:12px;color:var(--muted);margin:0 0 18px}.modal label{display:block;font-size:11px;color:#aab4c3;margin-bottom:7px}.modal input{width:100%;padding:12px;border:1px solid var(--line);background:#090d13;color:var(--text);border-radius:10px;outline:0}.modal input:focus{border-color:#718c55}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:17px}.secondary{border:1px solid var(--line);background:transparent;color:#c5cedb;border-radius:10px;padding:9px 13px}.save{border:0;background:var(--accent);color:#11170d;border-radius:10px;padding:9px 14px;font-weight:750}
+
+    .billing-backdrop{position:fixed;inset:0;background:#05070bdc;display:none;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto;z-index:8}
+    .billing-backdrop.open{display:flex}.billing-panel{width:min(980px,100%);margin:auto;background:#0e121a;border:1px solid #343044;border-radius:22px;padding:26px;box-shadow:0 28px 100px #000b}
+    .billing-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.billing-kicker{font-size:10px;letter-spacing:.2em;color:var(--accent);font-weight:800}.billing-head h2{font-size:clamp(25px,4vw,36px);margin:7px 0}.billing-head p{margin:0;color:var(--muted);font-size:13px;max-width:560px}
+    .billing-close{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;width:38px;height:38px}
+    .billing-switch{display:flex;justify-content:center;gap:5px;background:#090c12;border:1px solid var(--line);border-radius:12px;padding:5px;width:max-content;margin:22px auto}
+    .billing-switch button{border:0;border-radius:8px;padding:9px 17px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}.billing-switch button.active{background:#292039;color:#f2e8ff}
+    .plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.plan-card{border:1px solid var(--line);border-radius:15px;padding:16px;background:#111720;display:flex;flex-direction:column;min-height:250px}.plan-card.featured{border-color:#9064ca;background:linear-gradient(160deg,#21172f,#111720 65%);box-shadow:0 0 28px #9b45ff16}.plan-name{font-size:14px;font-weight:800}.plan-price{font-size:25px;font-weight:850;letter-spacing:-.04em;margin:12px 0 2px}.plan-period{font-size:10px;color:var(--muted);min-height:17px}.plan-desc{font-size:11px;color:#aab4c3;margin:12px 0 16px;line-height:1.55}.plan-action{margin-top:auto;border:1px solid #4a3a61;border-radius:9px;padding:10px;background:#21172f;color:#f0e5ff;font-size:11px;font-weight:800}.plan-card:not(.featured) .plan-action{background:#171e29;border-color:var(--line);color:var(--text)}
+    .trial-banner{margin:16px 0 0;border:1px solid #4b3c62;background:#171222;border-radius:13px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:14px}.trial-banner strong{font-size:13px}.trial-banner p{margin:4px 0 0;color:var(--muted);font-size:11px}.trial-button{border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:#130d1c;font-size:11px;font-weight:850;white-space:nowrap}
+    .billing-note{font-size:10px;color:#7e899a;line-height:1.55;margin:15px 2px 0}.billing-feedback{display:none;margin-top:12px;padding:11px 13px;border-radius:10px;background:#1a202b;border:1px solid #343e4d;color:#d9e0ec;font-size:11px}.billing-feedback.show{display:block}
+    @media(max-width:760px){.plan-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.billing-panel{padding:19px}.trial-banner{align-items:flex-start;flex-direction:column}}
+    @media(max-width:420px){.plan-grid{grid-template-columns:1fr}.plan-card{min-height:0}.billing-switch{margin:17px auto}.billing-head p{font-size:12px}}
+
     @media(max-width:720px){.app{display:block}.sidebar{display:none}.main{min-height:100dvh}.topbar{height:60px;padding:0 15px}.mobile-brand{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.16em}.mobile-brand .brand-mark{width:32px;height:32px;border-radius:9px}.content{padding:27px 16px 16px;min-height:calc(100dvh - 60px)}.welcome{margin:auto 0 22px}.welcome h1{font-size:37px}.suggestions{gap:8px}.suggestion{padding:12px;min-height:83px}.hint{max-width:190px}.status{font-size:10px}.messages{gap:16px}}
     @media(max-width:380px){.suggestions{grid-template-columns:1fr}.welcome h1{font-size:32px}}
   </style>
@@ -30,7 +43,7 @@
   <aside class="sidebar">
     <div class="brand"><div class="brand-mark"><img src="aven-mark.svg" alt="AVEN logo"></div><div><div class="brand-name">AVEN</div><div class="brand-sub">INTELLIGENT WORKSPACE</div></div></div>
     <button class="new-chat" id="newChat">＋ &nbsp; New conversation</button>
-    <div><div class="nav-label">WORKSPACE</div><button class="nav-item active"><span class="nav-icon">✳</span> Assistant</button><button class="nav-item" id="historyNav"><span class="nav-icon">◷</span> Recent chats</button><div class="history-list" id="historyList" aria-label="Saved conversations"></div></div>
+    <div><div class="nav-label">WORKSPACE</div><button class="nav-item active"><span class="nav-icon">✳</span> Assistant</button><button class="nav-item" id="historyNav"><span class="nav-icon">◷</span> Recent chats</button><button class="nav-item" id="billingNav"><span class="nav-icon">◇</span> Plans & billing</button><div class="history-list" id="historyList" aria-label="Saved conversations"></div></div>
     <div class="sidebar-bottom"><div class="nav-label">PREFERENCES</div><button class="nav-item" id="settingsNav"><span class="nav-icon">⚙</span> API connection</button><div class="profile"><div class="avatar">Y</div><div><strong style="font-size:12px">Your workspace</strong><small>Personal edition</small></div></div></div>
   </aside>
   <main class="main">
@@ -71,6 +84,29 @@
     <div class="modal-actions"><button class="secondary" id="cancelSettings" type="button">Cancel</button><button class="save" id="saveSettings" type="button">Save & check</button></div>
   </div>
 </div>
+
+<div class="billing-backdrop" id="billingModal" role="dialog" aria-modal="true" aria-labelledby="billingTitle">
+  <section class="billing-panel">
+    <div class="billing-head">
+      <div><div class="billing-kicker">AVEN MEMBERSHIPS</div><h2 id="billingTitle">Choose your level.</h2><p>Start with the essentials or unlock more room to think, create and get things done.</p></div>
+      <button class="billing-close" id="closeBilling" type="button" aria-label="Close plans">✕</button>
+    </div>
+    <div class="billing-switch" role="group" aria-label="Billing interval">
+      <button type="button" class="active" data-billing="monthly" aria-pressed="true">Monthly</button>
+      <button type="button" data-billing="yearly" aria-pressed="false">Yearly</button>
+    </div>
+    <div class="plan-grid">
+      <article class="plan-card"><div class="plan-name">Free</div><div class="plan-price" data-monthly="₦0" data-yearly="₦0">₦0</div><div class="plan-period">forever</div><p class="plan-desc">Explore AVEN with core assistant access and fair-use limits.</p><button class="plan-action" type="button" data-plan="Free">Current entry plan</button></article>
+      <article class="plan-card"><div class="plan-name">Plus</div><div class="plan-price" data-monthly="₦3,000" data-yearly="Yearly price pending">₦3,000</div><div class="plan-period" data-period-monthly="per month" data-period-yearly="yearly billing">per month</div><p class="plan-desc">More room for everyday questions, writing and productivity.</p><button class="plan-action" type="button" data-plan="Plus">Explore Plus</button></article>
+      <article class="plan-card featured"><div class="plan-name">Pro <span style="color:var(--accent);font-size:10px">✦ POPULAR</span></div><div class="plan-price" data-monthly="₦7,000" data-yearly="Yearly price pending">₦7,000</div><div class="plan-period" data-period-monthly="per month after trial" data-period-yearly="yearly billing">per month after trial</div><p class="plan-desc">Full Pro experience, with the proposed 14-day free trial for eligible new users.</p><button class="plan-action" type="button" data-plan="Pro">Explore Pro</button></article>
+      <article class="plan-card"><div class="plan-name">Business</div><div class="plan-price" data-monthly="₦15,000" data-yearly="Yearly price pending">₦15,000</div><div class="plan-period" data-period-monthly="per month" data-period-yearly="yearly billing">per month</div><p class="plan-desc">A planned tier for teams and business-oriented workflows.</p><button class="plan-action" type="button" data-plan="Business">Explore Business</button></article>
+    </div>
+    <div class="trial-banner"><div><strong>Try AVEN Pro free for 14 days</strong><p>Full Pro access during the trial. Renewal terms and any charge will be shown before activation.</p></div><button class="trial-button" id="startTrial" type="button">Start free trial ↗</button></div>
+    <div class="billing-feedback" id="billingFeedback" role="status" aria-live="polite"></div>
+    <p class="billing-note">Prices shown are proposed launch prices, not an active offer. Yearly prices are not yet set. Checkout, account-linked eligibility, payment processing and trial activation are still being built. No payment is collected from this screen.</p>
+  </section>
+</div>
+
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -151,6 +187,29 @@
     $('statusDot').classList.toggle('online', !!online);
     $('statusText').textContent = label;
   }
+
+  const billingModal = $('billingModal');
+  function openBilling() { billingModal.classList.add('open'); $('billingFeedback').classList.remove('show'); }
+  function closeBilling() { billingModal.classList.remove('open'); }
+  function setBillingInterval(interval) {
+    document.querySelectorAll('[data-billing]').forEach(button => {
+      const active = button.dataset.billing === interval;
+      button.classList.toggle('active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    document.querySelectorAll('.plan-price[data-monthly]').forEach(price => {
+      price.textContent = price.dataset[interval];
+    });
+    document.querySelectorAll('.plan-period[data-period-monthly]').forEach(period => {
+      period.textContent = period.dataset['period' + (interval === 'monthly' ? 'Monthly' : 'Yearly')];
+    });
+  }
+  function billingMessage(message) {
+    const feedback = $('billingFeedback');
+    feedback.textContent = message;
+    feedback.classList.add('show');
+  }
+
   function openSettings() { $('apiUrl').value = apiBase; modal.classList.add('open'); }
   function closeSettings() { modal.classList.remove('open'); }
   function addMessage(role, text, isError = false, save = true) {
@@ -226,6 +285,16 @@
   prompt.addEventListener('input', () => { prompt.style.height = 'auto'; prompt.style.height = Math.min(prompt.scrollHeight,180) + 'px'; });
   document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => { prompt.value = button.dataset.prompt; prompt.focus(); }));
   $('newChat').addEventListener('click', newConversation);
+
+  $('billingNav').addEventListener('click', openBilling);
+  $('closeBilling').addEventListener('click', closeBilling);
+  billingModal.addEventListener('click', e => { if (e.target === billingModal) closeBilling(); });
+  document.querySelectorAll('[data-billing]').forEach(button => button.addEventListener('click', () => setBillingInterval(button.dataset.billing)));
+  document.querySelectorAll('[data-plan]').forEach(button => button.addEventListener('click', () => {
+    billingMessage(button.dataset.plan + ' checkout is not connected yet. No payment has been taken. We are building secure account and billing services first.');
+  }));
+  $('startTrial').addEventListener('click', () => billingMessage('The 14-day Pro trial is planned, but activation is not live yet. Sign-up, trial eligibility and secure billing must be connected before a trial can begin. No payment has been taken.'));
+
   $('settingsBtn').addEventListener('click', openSettings);
   $('settingsNav').addEventListener('click', openSettings);
   $('historyNav').addEventListener('click', () => { $('historyList').scrollIntoView({behavior:'smooth',block:'nearest'}); renderHistory(); });

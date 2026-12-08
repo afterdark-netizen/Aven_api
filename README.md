@@ -147,6 +147,39 @@ The included Render configuration specifies the free web-service plan where avai
 
 After the backend is deployed, set its base URL in the web interface's API settings.
 
+## Subscription product plan
+
+AVEN will support both **monthly and yearly billing**.
+
+### Plans (proposed pricing)
+
+| Plan | Proposed price | Intended access |
+| --- | ---: | --- |
+| Free | ₦0 | Core features with fair-use limits. |
+| Plus | ₦3,000/month | Expanded usage and features. |
+| Pro | ₦7,000/month | Premium assistant experience and higher limits. |
+| Business | ₦15,000/month | Team and business-oriented capabilities. |
+
+These are planning prices, not published offers. Yearly prices and discounts will be defined before launch.
+
+### Pro trial
+
+- New eligible users receive a **14-day free Pro trial**.
+- The trial grants Pro entitlements for the full trial period.
+- Before a trial starts, the interface must clearly show its duration, what happens when it ends, the renewal price, and how to cancel.
+- Do not charge a user without valid authorization and clear disclosure. Whether a payment method is required to start the trial is a launch decision still to be finalized.
+- At the end of the trial, access should follow the user's clearly disclosed choice and the applicable payment-provider rules. No surprise charge.
+
+### Implementation requirements
+
+- Support monthly and yearly subscription intervals.
+- Integrate a payment provider such as Paystack or Flutterwave after the business account is ready.
+- Create server-side subscription records and enforce plan entitlements on the API. Never unlock paid features based only on frontend state.
+- Verify payment-provider webhooks and signatures before activating, renewing, changing, or cancelling entitlements.
+- Handle failed payments, cancellations, refunds, trial expiry, and subscription status changes.
+- Provide users with a clear plan, billing, and cancellation view.
+- Keep payment secrets in private hosting environment variables. Never commit keys to Git or paste them into chat.
+
 ## Current development roadmap
 
 1. Complete and verify the backend authentication foundation.
@@ -155,6 +188,8 @@ After the backend is deployed, set its base URL in the web interface's API setti
 4. Implement authenticated cloud conversation history with per-user access controls.
 5. Connect and evaluate AVEN's own model runtime.
 6. Add production protections such as rate limiting, usage controls, monitoring, abuse prevention, database migrations, password recovery, and a secure token lifecycle.
+7. Build subscription plans, the 14-day Pro trial, monthly/yearly checkout, verified payment webhooks, and server-enforced entitlements.
+8. Make the web app installable as a PWA, then evaluate an Android APK wrapper.
 
 ## Security
 

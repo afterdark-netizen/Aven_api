@@ -1,14 +1,21 @@
 import os
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
+MODEL_PATH = Path(os.getenv("AVEN_MODEL_PATH", "models/aven-tiny.pt"))
+_runtime = None
 
 
 def get_allowed_origins() -> list[str]:
     """Read trusted frontend origins from the environment."""
-    raw = os.getenv("AVEN_ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+    raw = os.getenv(
+        "AVEN_ALLOWED_ORIGINS",
+        "http://localhost:3000,http://127.0.0.1:3000",
+    )
     return [origin.strip() for origin in raw.split(",") if origin.strip()]
 
 
@@ -38,6 +45,17 @@ class ChatResponse(BaseModel):
     conversation_id: str | None = None
 
 
+def get_model_runtime():
+    global _runtime
+    if _runtime is None:
+        from aven_engine.runtime import AvenRuntime
+
+        _runtime = AvenRuntime(str(MODEL_PATH))
+        if not _runtime.load():
+            return None
+    return _runtime
+
+
 @app.get("/")
 def root():
     return {
@@ -56,14 +74,15 @@ def health():
 
 @app.get("/v1/models")
 def list_models():
-    """Report the current model integration state without pretending a model exists."""
+    """Report whether AVEN's own trained model checkpoint is available."""
     return {
         "data": [
             {
-                "id": "aven-foundation-model",
+                "id": "aven-tiny-transformer",
                 "object": "model",
-                "status": "not_configured",
+                "status": "checkpoint_available" if MODEL_PATH.is_file() else "not_configured",
                 "ownership": "AVEN",
+                "architecture": "character-level decoder-only Transformer",
             }
         ]
     }
@@ -71,14 +90,45 @@ def list_models():
 
 @app.post("/v1/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest):
-    # The API contract is in place. The next stage connects AVEN's own model runtime.
-    raise HTTPException(
-        status_code=503,
-        detail={
-            "code": "MODEL_NOT_CONFIGURED",
-            "message": (
-                "AVEN's model runtime is not connected yet. "
-                "The API is online, but chat generation is not available."
-            ),
-        },
+    if not MODEL_PATH.is_file():
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "MODEL_NOT_CONFIGURED",
+                "message": (
+                    "AVEN's original model has not been trained yet. "
+                    "Train a checkpoint using the aven_engine training script."
+                ),
+            },
+        )
+
+    try:
+        runtime = get_model_runtime()
+        if runtime is None:
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "code": "MODEL_NOT_CONFIGURED",
+                    "message": "AVEN could not load its model checkpoint.",
+                },
+            )
+        answer = runtime.reply(payload.message)
+    except ImportError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "MODEL_DEPENDENCY_MISSING",
+                "message": "Install requirements-model.txt to enable AVEN's model runtime.",
+            },
+        ) from exc
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "MODEL_RUNTIME_ERROR", "message": str(exc)},
+        ) from exc
+
+    return ChatResponse(
+        assistant=answer,
+        status="generated",
+        conversation_id=payload.conversation_id,
     )

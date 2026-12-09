@@ -18,7 +18,24 @@ from pydantic import BaseModel, Field
 MODEL_ID = os.getenv("QWEN_TTS_MODEL", "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign")
 VOICE_TOKEN = os.getenv("VOICE_SERVICE_TOKEN", "")
 DEVICE = os.getenv("VOICE_DEVICE", "cuda:0")
-MODEL_DTYPE = torch.bfloat16
+_requested_dtype = os.getenv("VOICE_DTYPE", "auto").lower()
+_dtype_options = {
+    "float16": torch.float16,
+    "fp16": torch.float16,
+    "bfloat16": torch.bfloat16,
+    "bf16": torch.bfloat16,
+    "float32": torch.float32,
+    "fp32": torch.float32,
+}
+if _requested_dtype == "auto":
+    if DEVICE.startswith("cuda") and torch.cuda.is_available():
+        MODEL_DTYPE = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    else:
+        MODEL_DTYPE = torch.float32
+elif _requested_dtype in _dtype_options:
+    MODEL_DTYPE = _dtype_options[_requested_dtype]
+else:
+    raise ValueError("VOICE_DTYPE must be auto, float16, bfloat16, or float32.")
 _model = None
 _model_lock = threading.Lock()
 _generation_lock = threading.Lock()
@@ -84,6 +101,7 @@ def health():
         "provider": "Qwen3-TTS",
         "model": MODEL_ID,
         "gpu_available": torch.cuda.is_available(),
+        "dtype": str(MODEL_DTYPE).replace("torch.", ""),
         "model_loaded": _model is not None,
     }
 

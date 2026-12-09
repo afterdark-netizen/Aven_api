@@ -4,7 +4,7 @@ from aven_engine.audit_data import audit_text
 def test_audit_reports_basic_corpus_metrics():
     report = audit_text("Hello world.\\nHello world.\\nAVEN learns.")
     assert report["characters"] == 38
-    assert report["words_approx"] == 7
+    assert report["words_approx"] == 6
     assert report["lines_nonempty"] == 3
     assert report["duplicate_nonempty_lines"] == 1
     assert len(report["sha256"]) == 64

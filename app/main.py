@@ -5,6 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from aven_engine.tools import calculate as calculate_expression, convert_units
 from app.auth import initialize_database, router as auth_router
 
 APP_VERSION = "0.4.0"
@@ -54,6 +55,16 @@ class ChatResponse(BaseModel):
     conversation_id: str | None = None
 
 
+class CalculateRequest(BaseModel):
+    expression: str = Field(min_length=1, max_length=200)
+
+
+class ConvertRequest(BaseModel):
+    value: float
+    from_unit: str = Field(min_length=1, max_length=32)
+    to_unit: str = Field(min_length=1, max_length=32)
+
+
 def get_model_runtime():
     global _runtime
     if _runtime is None:
@@ -95,6 +106,26 @@ def list_models():
             }
         ]
     }
+
+
+@app.post("/v1/tools/calculate")
+def calculate_tool(payload: CalculateRequest):
+    """Safely calculate arithmetic without executing arbitrary code."""
+    try:
+        result = calculate_expression(payload.expression)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"code": "INVALID_EXPRESSION", "message": str(exc)}) from exc
+    return {"tool": "calculator", "expression": payload.expression, "result": result}
+
+
+@app.post("/v1/tools/convert")
+def convert_tool(payload: ConvertRequest):
+    """Convert supported length, mass, volume, or temperature units."""
+    try:
+        result = convert_units(payload.value, payload.from_unit, payload.to_unit)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"code": "INVALID_CONVERSION", "message": str(exc)}) from exc
+    return {"tool": "unit_converter", "value": payload.value, "from_unit": payload.from_unit, "to_unit": payload.to_unit, "result": result}
 
 
 @app.post("/v1/chat", response_model=ChatResponse)

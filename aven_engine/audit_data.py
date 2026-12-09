@@ -9,12 +9,12 @@ from pathlib import Path
 
 def audit_text(text: str) -> dict:
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    normalized = [re.sub(r"\\s+", " ", line).casefold() for line in lines]
+    normalized = [re.sub(r"\s+", " ", line).casefold() for line in lines]
     counts = Counter(normalized)
     duplicates = sum(count - 1 for count in counts.values() if count > 1)
     control_chars = sum(
         1 for char in text
-        if ord(char) < 32 and char not in "\\n\\r\\t"
+        if ord(char) < 32 and char not in "\n\r\t"
     )
     return {
         "characters": len(text),

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from aven_engine.tools import calculate as calculate_expression, convert_units
 from app.auth import initialize_database, router as auth_router
+from app.voice_catalog import get_voice_catalog
 
 APP_VERSION = "0.4.0"
 MODEL_PATH = Path(os.getenv("AVEN_MODEL_PATH", "models/aven-tiny.pt"))
@@ -90,6 +91,12 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "aven-api", "version": APP_VERSION}
+
+
+@app.get("/v1/voices")
+def list_voices():
+    """Return AVEN's original voice design catalogue and generation status."""
+    return get_voice_catalog()
 
 
 @app.get("/v1/models")

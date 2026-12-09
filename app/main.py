@@ -1,12 +1,14 @@
 import os
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+import httpx
+from fastapi import FastAPI, HTTPException, Depends
+from fastapi.responses import Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from aven_engine.tools import calculate as calculate_expression, convert_units
-from app.auth import initialize_database, router as auth_router
+from app.auth import initialize_database, router as auth_router, current_user, User
 from app.conversations import router as conversations_router
 from app.voice_catalog import get_voice_catalog
 
@@ -58,6 +60,12 @@ class ChatResponse(BaseModel):
     conversation_id: str | None = None
 
 
+class VoiceRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1800)
+    voice: str = Field(default="aura", pattern="^(aura|orion)$")
+    style: str | None = Field(default=None, max_length=160)
+
+
 class CalculateRequest(BaseModel):
     expression: str = Field(min_length=1, max_length=200)
 
@@ -99,6 +107,53 @@ def health():
 def list_voices():
     """Return AVEN's original voice design catalogue and generation status."""
     return get_voice_catalog()
+
+
+@app.get("/v1/voice/status")
+def voice_status(user: User = Depends(current_user)):
+    """Return whether the private neural voice service is configured."""
+    configured = bool(os.getenv("AVEN_VOICE_SERVICE_URL") and os.getenv("AVEN_VOICE_SERVICE_TOKEN"))
+    return {
+        "provider": "Qwen3-TTS",
+        "configured": configured,
+        "voices": [
+            {"id": "aura", "name": "Aura", "description": "Warm, expressive female voice"},
+            {"id": "orion", "name": "Orion", "description": "Calm, confident male voice"},
+        ],
+    }
+
+
+@app.post("/v1/voice/speech")
+def voice_speech(payload: VoiceRequest, user: User = Depends(current_user)):
+    """Proxy speech requests to the private GPU voice service."""
+    service_url = os.getenv("AVEN_VOICE_SERVICE_URL", "").rstrip("/")
+    service_token = os.getenv("AVEN_VOICE_SERVICE_TOKEN", "")
+    if not service_url or not service_token:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "VOICE_SERVICE_NOT_CONFIGURED", "message": "AVEN neural voices are not deployed yet."},
+        )
+    try:
+        with httpx.Client(timeout=httpx.Timeout(120.0, connect=10.0)) as client:
+            upstream = client.post(
+                service_url + "/v1/speech",
+                json={"text": payload.text, "voice": payload.voice, "language": "English", "style": payload.style},
+                headers={"Authorization": "Bearer " + service_token},
+            )
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail={"code": "VOICE_TIMEOUT", "message": "Voice generation took too long. Please try again."}) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail={"code": "VOICE_UPSTREAM_ERROR", "message": "AVEN voice service could not be reached."}) from exc
+    if upstream.status_code != 200:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "VOICE_GENERATION_FAILED", "message": "AVEN could not generate speech right now."},
+        )
+    return Response(
+        content=upstream.content,
+        media_type="audio/wav",
+        headers={"Cache-Control": "no-store", "X-AVEN-Voice": payload.voice},
+    )
 
 
 @app.get("/v1/models")

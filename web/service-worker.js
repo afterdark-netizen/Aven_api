@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aven-pwa-v1';
+const CACHE_NAME = 'aven-pwa-v2';
 const APP_SHELL = ['./', './index.html', './manifest.webmanifest', './aven-mark.svg', './aven-icon-192.svg', './aven-icon-512.svg'];
 
 self.addEventListener('install', event => {

@@ -3,7 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#090b10">\n  <link rel="icon" type="image/svg+xml" href="aven-mark.svg">
+  <meta name="theme-color" content="#090b10">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AVEN">
+  <link rel="apple-touch-icon" href="aven-icon-192.svg">
+  <link rel="icon" type="image/svg+xml" href="aven-mark.svg">
   <meta name="description" content="AVEN, your intelligent workspace.">
   <title>AVEN — Your intelligent workspace</title>
   <style>
@@ -53,7 +59,8 @@
       <div class="top-actions"><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">API not connected</span></div><button class="icon-btn" id="installBtn" type="button" hidden aria-label="Install AVEN">↓</button><button class="icon-btn" id="settingsBtn" aria-label="API settings">⚙</button></div>
     </header>
     <section class="content">
-      <div class="welcome" id="welcome">\n        <img class="welcome-logo" src="aven-mark.svg" alt="AVEN orbital logo">
+      <div class="welcome" id="welcome">
+        <img class="welcome-logo" src="aven-mark.svg" alt="AVEN orbital logo">
         <div class="eyebrow">A NEW KIND OF WORKSPACE</div>
         <h1>Think clearly.<br><span>Make things happen.</span></h1>
         <p>I'm AVEN. Bring a question, an idea, or a task. We'll work through it together.</p>
@@ -111,7 +118,9 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const prompt = $('prompt'), messages = $('messages'), welcome = $('welcome');
-  const modal = $('settingsModal'), sendBtn = $('sendBtn');\n  let installPrompt = null;\n  const installBtn = $('installBtn');
+  const modal = $('settingsModal'), sendBtn = $('sendBtn');
+  let installPrompt = null;
+  const installBtn = $('installBtn');
   const HISTORY_KEY = 'aven_conversation_history_v1';
   let apiBase = localStorage.getItem('aven_api_base') || 'https://aven-api-production-90e09858.up.railway.app';
   let chats = [];
@@ -280,7 +289,24 @@
       busy = false; sendBtn.disabled = false; sendBtn.textContent = 'Send ↗'; prompt.focus();
     }
   }
-  window.addEventListener('beforeinstallprompt', event => {\n    event.preventDefault();\n    installPrompt = event;\n    installBtn.hidden = false;\n    installBtn.title = 'Install AVEN';\n  });\n  installBtn.addEventListener('click', async () => {\n    if (!installPrompt) return;\n    installPrompt.prompt();\n    await installPrompt.userChoice;\n    installPrompt = null;\n    installBtn.hidden = true;\n  });\n  window.addEventListener('appinstalled', () => { installPrompt = null; installBtn.hidden = true; });\n  if ('serviceWorker' in navigator && location.protocol === 'https:') {\n    window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js', {scope:'./'}).catch(() => {}); });\n  }\n  $('chatForm').addEventListener('submit', e => { e.preventDefault(); sendMessage(prompt.value); });
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    installPrompt = event;
+    installBtn.hidden = false;
+    installBtn.title = 'Install AVEN';
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installBtn.hidden = true;
+  });
+  window.addEventListener('appinstalled', () => { installPrompt = null; installBtn.hidden = true; });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js', {scope:'./'}).catch(() => {}); });
+  }
+  $('chatForm').addEventListener('submit', e => { e.preventDefault(); sendMessage(prompt.value); });
   prompt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chatForm').requestSubmit(); } });
   prompt.addEventListener('input', () => { prompt.style.height = 'auto'; prompt.style.height = Math.min(prompt.scrollHeight,180) + 'px'; });
   document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => { prompt.value = button.dataset.prompt; prompt.focus(); }));

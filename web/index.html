@@ -57,7 +57,7 @@
     <header class="topbar">
       <div class="mobile-brand"><div class="brand-mark"><img src="aven-mark.svg" alt=""></div> AVEN</div>
       <div class="top-title">Assistant <span style="color:#657184">/</span> <span id="topConversationTitle">New conversation</span></div>
-      <div class="top-actions"><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">API not connected</span></div><button class="icon-btn" id="installBtn" type="button" hidden aria-label="Install AVEN">↓</button><button class="icon-btn" id="settingsBtn" aria-label="API settings">⚙</button></div>
+      <div class="top-actions"><button class="secondary" id="authOpen" type="button">Sign in</button><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">API not connected</span></div><button class="icon-btn" id="installBtn" type="button" hidden aria-label="Install AVEN">↓</button><button class="icon-btn" id="settingsBtn" aria-label="API settings">⚙</button></div>
     </header>
     <section class="content">
       <div class="welcome" id="welcome">
@@ -337,6 +337,27 @@
   if (apiBase) checkApi();
 })();
 </script>
+
+<div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="modal">
+    <h2 id="authTitle">Welcome to AVEN</h2>
+    <p id="authDescription">Sign in to access your account and cloud conversations.</p>
+    <form id="authForm">
+      <label for="authEmail">Email address</label>
+      <input id="authEmail" type="email" autocomplete="email" required maxlength="320">
+      <label for="authPassword" style="margin-top:12px">Password</label>
+      <input id="authPassword" type="password" autocomplete="current-password" required minlength="12" maxlength="128">
+      <p id="authFeedback" role="status" aria-live="polite" style="margin-top:10px"></p>
+      <div class="modal-actions">
+        <button class="secondary" id="authMode" type="button">Create account</button>
+        <button class="secondary" id="authCancel" type="button">Cancel</button>
+        <button class="save" id="authSubmit" type="submit">Sign in</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="auth-cloud.js" defer></script>
 <script src="voice-studio.js" defer></script>
 </body>
 </html>

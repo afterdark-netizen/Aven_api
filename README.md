@@ -4,6 +4,10 @@ AVEN is an independent AI assistant project. This repository contains its FastAP
 
 > **Current stage:** AVEN is an early MVP under active development, not a production-ready service. The chat endpoint generates replies only when AVEN's own trained model checkpoint is available. Account authentication requires a configured database and signing secret.
 
+## Product architecture
+
+The approved all-in-one product direction, platform layers, API boundaries, data model, security requirements, monetization design, and delivery milestones are documented in [AVEN Platform Architecture](docs/PLATFORM_ARCHITECTURE.md).
+
 ## Project components
 
 - **Web interface:** responsive browser interface in `web/`, deployed separately through GitHub Pages.

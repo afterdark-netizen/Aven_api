@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from aven_engine.tools import calculate as calculate_expression, convert_units
 from app.auth import initialize_database, router as auth_router
+from app.conversations import router as conversations_router
 from app.voice_catalog import get_voice_catalog
 
 APP_VERSION = "0.4.0"
@@ -43,6 +44,7 @@ app.add_middleware(
     allow_headers=["Content-Type", "Authorization"],
 )
 app.include_router(auth_router)
+app.include_router(conversations_router)
 
 
 class ChatRequest(BaseModel):

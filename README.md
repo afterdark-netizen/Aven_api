@@ -191,6 +191,17 @@ The web interface now includes an initial Plans & Billing screen with:
 
 This is a frontend milestone only. It does not create subscriptions, start trials, process payments, or grant premium entitlements. Those require authenticated accounts, database-backed subscription records, payment-provider integration, verified webhooks, and server-side entitlement checks.
 
+## Voice Studio (Phase 1 browser MVP)
+
+The web interface includes an initial browser-based Voice Studio in `web/voice-studio.js`.
+
+- Speech input uses the browser Speech Recognition API when supported and permitted.
+- Speech output uses the device/browser Speech Synthesis voices.
+- Users can choose a male/female voice style where the browser exposes identifiable voice metadata, select an available device voice, adjust rate and pitch, and optionally enable spoken assistant replies.
+- Voice preferences are stored locally in that browser.
+
+**Important limitations:** voice availability and recognition support vary by browser, operating system, language, and installed speech services. The male/female filters are best-effort labels based on voice metadata, not guarantees. These are device-provided voices, not custom AVEN voices or voice cloning. No audio is uploaded to AVEN's backend by this feature. A production voice service will need a provider abstraction, accessibility testing, privacy controls, consent safeguards, and an explicit review of licensing and operating costs.
+
 ## Current development roadmap
 
 1. Complete and verify the backend authentication foundation.

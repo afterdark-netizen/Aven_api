@@ -91,6 +91,35 @@
         ...options,
         headers: {...(options.headers || {}), Authorization: 'Bearer ' + token}
       });
+    },
+    async ensureConversation(chat, firstMessage) {
+      if (chat.cloudId) return chat.cloudId;
+      const response = await this.apiFetch('/v1/conversations', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({title:firstMessage.slice(0,157) || 'New conversation'})
+      });
+      if (!response.ok) throw new Error('Could not create cloud conversation.');
+      const payload = await response.json();
+      chat.cloudId = payload.data.id;
+      return chat.cloudId;
+    },
+    async saveMessage(chat, role, content) {
+      if (!chat.cloudId) return;
+      const response = await this.apiFetch('/v1/conversations/' + encodeURIComponent(chat.cloudId) + '/messages', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({role,content})
+      });
+      if (!response.ok) throw new Error('Could not sync conversation message.');
+    },
+    async refreshConversations() {
+      const response = await this.apiFetch('/v1/conversations');
+      if (!response.ok) throw new Error('Could not load cloud conversations.');
+      const payload = await response.json();
+      window.AVENApp?.mergeCloudConversations(payload.data || []);
     }
   };
+  document.addEventListener('aven:authenticated', () => {
+    window.AVENAuth.refreshConversations().catch(error => showFeedback(error.message, true));
+  });
+  if (token) window.AVENAuth.refreshConversations().catch(() => {});
 })();

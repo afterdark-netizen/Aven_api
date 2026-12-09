@@ -50,7 +50,7 @@
     <header class="topbar">
       <div class="mobile-brand"><div class="brand-mark"><img src="aven-mark.svg" alt=""></div> AVEN</div>
       <div class="top-title">Assistant <span style="color:#657184">/</span> <span id="topConversationTitle">New conversation</span></div>
-      <div class="top-actions"><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">API not connected</span></div><button class="icon-btn" id="settingsBtn" aria-label="API settings">⚙</button></div>
+      <div class="top-actions"><div class="status"><span class="dot" id="statusDot"></span><span id="statusText">API not connected</span></div><button class="icon-btn" id="installBtn" type="button" hidden aria-label="Install AVEN">↓</button><button class="icon-btn" id="settingsBtn" aria-label="API settings">⚙</button></div>
     </header>
     <section class="content">
       <div class="welcome" id="welcome">\n        <img class="welcome-logo" src="aven-mark.svg" alt="AVEN orbital logo">
@@ -111,7 +111,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const prompt = $('prompt'), messages = $('messages'), welcome = $('welcome');
-  const modal = $('settingsModal'), sendBtn = $('sendBtn');
+  const modal = $('settingsModal'), sendBtn = $('sendBtn');\n  let installPrompt = null;\n  const installBtn = $('installBtn');
   const HISTORY_KEY = 'aven_conversation_history_v1';
   let apiBase = localStorage.getItem('aven_api_base') || 'https://aven-api-production-90e09858.up.railway.app';
   let chats = [];
@@ -280,7 +280,7 @@
       busy = false; sendBtn.disabled = false; sendBtn.textContent = 'Send ↗'; prompt.focus();
     }
   }
-  $('chatForm').addEventListener('submit', e => { e.preventDefault(); sendMessage(prompt.value); });
+  window.addEventListener('beforeinstallprompt', event => {\n    event.preventDefault();\n    installPrompt = event;\n    installBtn.hidden = false;\n    installBtn.title = 'Install AVEN';\n  });\n  installBtn.addEventListener('click', async () => {\n    if (!installPrompt) return;\n    installPrompt.prompt();\n    await installPrompt.userChoice;\n    installPrompt = null;\n    installBtn.hidden = true;\n  });\n  window.addEventListener('appinstalled', () => { installPrompt = null; installBtn.hidden = true; });\n  if ('serviceWorker' in navigator && location.protocol === 'https:') {\n    window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js', {scope:'./'}).catch(() => {}); });\n  }\n  $('chatForm').addEventListener('submit', e => { e.preventDefault(); sendMessage(prompt.value); });
   prompt.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('chatForm').requestSubmit(); } });
   prompt.addEventListener('input', () => { prompt.style.height = 'auto'; prompt.style.height = Math.min(prompt.scrollHeight,180) + 'px'; });
   document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => { prompt.value = button.dataset.prompt; prompt.focus(); }));

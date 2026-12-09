@@ -182,9 +182,18 @@
     renderHistory();
     $('topConversationTitle').textContent = 'New conversation';
   }
-  function loadChat(id) {
+  async function loadChat(id) {
     const chat = chats.find(item => item.id === id);
     if (!chat) return;
+    if (chat.cloudId && window.AVENAuth?.token) {
+      try {
+        const response = await window.AVENAuth.apiFetch('/v1/conversations/' + encodeURIComponent(chat.cloudId));
+        if (response.ok) {
+          const payload = await response.json();
+          chat.messages = (payload.messages || []).map(message => ({role:message.role,text:message.content}));
+        }
+      } catch (_) {}
+    }
     currentChat = chat;
     conversationId = chat.id;
     messages.replaceChildren();
@@ -267,6 +276,12 @@
     busy = true; sendBtn.disabled = true; sendBtn.textContent = 'Thinking…';
     const pending = addMessage('assistant', 'Connecting to AVEN…');
     try {
+      if (window.AVENAuth?.token) {
+        try {
+          await window.AVENAuth.ensureConversation(currentChat, clean);
+          await window.AVENAuth.saveMessage(currentChat, 'user', clean);
+        } catch (_) { /* Keep local chat available if cloud sync is temporarily unavailable. */ }
+      }
       const response = await fetch(apiBase.replace(/\/$/, '') + '/v1/chat', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
@@ -279,6 +294,9 @@
         throw new Error(message);
       }
       pending.textContent = data.assistant || 'The API returned an empty response.';
+      if (window.AVENAuth?.token && currentChat.cloudId) {
+        try { await window.AVENAuth.saveMessage(currentChat, 'assistant', pending.textContent); } catch (_) {}
+      }
       const last = currentChat.messages[currentChat.messages.length - 1];
       if (last && last.role === 'assistant') { last.text = pending.textContent; saveCurrentChat(); }
     } catch (error) {
@@ -333,6 +351,19 @@
     $('apiUrl').setCustomValidity('');
     apiBase = value; localStorage.setItem('aven_api_base', apiBase); closeSettings(); checkApi();
   });
+  window.AVENApp = {
+    mergeCloudConversations(items) {
+      (items || []).forEach(item => {
+        if (!chats.some(chat => chat.cloudId === item.id)) {
+          chats.push({id:item.id,cloudId:item.id,title:item.title || 'Conversation',updatedAt:Date.parse(item.updated_at) || Date.now(),messages:[]});
+        }
+      });
+      chats.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      chats = chats.slice(0,100);
+      renderHistory();
+      persistHistory();
+    }
+  };
   renderHistory();
   if (apiBase) checkApi();
 })();

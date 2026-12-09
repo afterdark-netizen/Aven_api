@@ -227,3 +227,28 @@ The web interface includes an initial browser-based Voice Studio in `web/voice-s
 - Review authentication, rate limiting, logging, monitoring, backups, and recovery before opening the service to public use.
 
 AVEN is being built step by step: its own interface, backend, account system, and eventually its own increasingly capable model.
+
+
+## Accounts and cloud conversations
+
+AVEN now includes authenticated conversation-storage endpoints:
+
+- `GET /v1/conversations` — list the signed-in user's conversations.
+- `POST /v1/conversations` — create a conversation.
+- `GET /v1/conversations/{conversation_id}` — retrieve a conversation and its messages.
+- `POST /v1/conversations/{conversation_id}/messages` — save a user or assistant message.
+- `DELETE /v1/conversations/{conversation_id}` — delete a conversation.
+
+All conversation endpoints require a Bearer access token issued by `/v1/auth/register` or `/v1/auth/login`. A user can only access their own conversations.
+
+### Required Railway configuration
+
+Before account registration and cloud history can work in production, configure:
+
+- `DATABASE_URL`: a PostgreSQL connection string from the Railway database service.
+- `AVEN_AUTH_SECRET`: a randomly generated secret of at least 32 characters. Keep it private and set it only as a Railway environment variable.
+- `AVEN_ALLOWED_ORIGINS`: comma-separated trusted frontend origins. Include the deployed AVEN Pages origin.
+
+The frontend keeps the short-lived access token in session storage. Users may need to sign in again after their browser session ends or their token expires. Token refresh and password recovery are not implemented yet.
+
+Cloud conversation sync is best-effort: the browser keeps its local conversation copy if the API or database is temporarily unavailable. Do not treat the current authentication flow as a finished security audit or launch-ready identity system.

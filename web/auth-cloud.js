@@ -1,0 +1,96 @@
+(() => {
+  const $ = id => document.getElementById(id);
+  const modal = $('authModal');
+  const form = $('authForm');
+  if (!modal || !form) return;
+  let mode = 'login';
+  let token = sessionStorage.getItem('aven_access_token') || '';
+  let user = null;
+
+  function apiBase() {
+    return (localStorage.getItem('aven_api_base') || 'https://aven-api-production-90e09858.up.railway.app').replace(/\\/$/, '');
+  }
+  function showFeedback(message, error = false) {
+    const el = $('authFeedback');
+    el.textContent = message;
+    el.style.color = error ? '#ff9a9a' : '#b9a4e8';
+  }
+  function setMode(next) {
+    mode = next;
+    $('authTitle').textContent = mode === 'login' ? 'Welcome to AVEN' : 'Create your AVEN account';
+    $('authDescription').textContent = mode === 'login' ? 'Sign in to access your account and cloud conversations.' : 'Create an account to keep your conversations synced to the cloud.';
+    $('authSubmit').textContent = mode === 'login' ? 'Sign in' : 'Create account';
+    $('authMode').textContent = mode === 'login' ? 'Create account' : 'I already have an account';
+    $('authPassword').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+    showFeedback('');
+  }
+  function updateButton() {
+    const button = $('authOpen');
+    if (!button) return;
+    button.textContent = token && user ? 'Sign out' : 'Sign in';
+    const profile = document.querySelector('.profile strong');
+    if (profile) profile.textContent = user?.email || 'Your workspace';
+    const small = document.querySelector('.profile small');
+    if (small) small.textContent = token ? 'Cloud account' : 'Personal edition';
+  }
+  function open() {
+    setMode('login');
+    modal.classList.add('open');
+  }
+  $('authOpen')?.addEventListener('click', () => {
+    if (token) {
+      token = ''; user = null;
+      sessionStorage.removeItem('aven_access_token');
+      sessionStorage.removeItem('aven_user');
+      updateButton();
+      showFeedback('Signed out.');
+      return;
+    }
+    open();
+  });
+  $('authCancel')?.addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', event => { if (event.target === modal) modal.classList.remove('open'); });
+  $('authMode')?.addEventListener('click', () => setMode(mode === 'login' ? 'register' : 'login'));
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const email = $('authEmail').value.trim();
+    const password = $('authPassword').value;
+    $('authSubmit').disabled = true;
+    showFeedback(mode === 'login' ? 'Signing in…' : 'Creating your account…');
+    try {
+      const response = await fetch(apiBase() + '/v1/auth/' + mode, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({email, password})
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const detail = data.detail;
+        throw new Error((detail && detail.message) || (typeof detail === 'string' ? detail : 'Account request failed (' + response.status + ').'));
+      }
+      token = data.access_token;
+      user = data.user;
+      sessionStorage.setItem('aven_access_token', token);
+      sessionStorage.setItem('aven_user', JSON.stringify(user));
+      updateButton();
+      modal.classList.remove('open');
+      document.dispatchEvent(new CustomEvent('aven:authenticated', {detail:{user}}));
+    } catch (error) {
+      showFeedback(error.message || 'Could not connect to AVEN accounts.', true);
+    } finally {
+      $('authSubmit').disabled = false;
+    }
+  });
+  try { user = JSON.parse(sessionStorage.getItem('aven_user') || 'null'); } catch (_) { user = null; }
+  updateButton();
+  window.AVENAuth = {
+    get token() { return token; },
+    get user() { return user; },
+    apiFetch(path, options = {}) {
+      return fetch(apiBase() + path, {
+        ...options,
+        headers: {...(options.headers || {}), Authorization: 'Bearer ' + token}
+      });
+    }
+  };
+})();

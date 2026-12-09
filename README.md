@@ -86,6 +86,7 @@ Account endpoints require both a working `DATABASE_URL` and an `AVEN_AUTH_SECRET
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `GET` | `/v1/models` | Report AVEN's model checkpoint status. |
+| `GET` | `/v1/voices` | Return AVEN's original voice design catalogue and audio-generation status. |
 | `POST` | `/v1/chat` | Generate a reply when the local model checkpoint is available. |
 
 Example chat request:

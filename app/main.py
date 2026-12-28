@@ -1,4 +1,5 @@
 import os
+import time
 from pathlib import Path
 
 import httpx
@@ -15,6 +16,8 @@ from app.voice_catalog import get_voice_catalog
 APP_VERSION = "0.4.0"
 MODEL_PATH = Path(os.getenv("AVEN_MODEL_PATH", "models/aven-tiny.pt"))
 _runtime = None
+_currency_rate_cache: dict[str, tuple[float, dict]] = {}
+_CURRENCY_CACHE_TTL = 6 * 60 * 60
 
 
 def get_allowed_origins() -> list[str]:
@@ -74,6 +77,12 @@ class ConvertRequest(BaseModel):
     value: float
     from_unit: str = Field(min_length=1, max_length=32)
     to_unit: str = Field(min_length=1, max_length=32)
+
+
+class CurrencyConvertRequest(BaseModel):
+    amount: float = Field(ge=0, le=1e15)
+    from_currency: str = Field(min_length=3, max_length=3, pattern="^[A-Za-z]{3}$")
+    to_currency: str = Field(min_length=3, max_length=3, pattern="^[A-Za-z]{3}$")
 
 
 def get_model_runtime():
@@ -199,7 +208,57 @@ def list_tools():
                 },
                 "status": "active",
             },
+            {
+                "id": "currency_converter",
+                "name": "Currency converter",
+                "description": "Convert currencies using free daily exchange rates. Rates are indicative, not payment quotes.",
+                "endpoint": "/v1/tools/currency-convert",
+                "method": "POST",
+                "input": {"amount": "number", "from_currency": "ISO 4217 code", "to_currency": "ISO 4217 code"},
+                "status": "active",
+            },
         ]
+    }
+
+
+def fetch_currency_rates(base_currency: str) -> dict:
+    """Fetch and briefly cache daily public exchange rates (no API key required)."""
+    now = time.monotonic()
+    cached = _currency_rate_cache.get(base_currency)
+    if cached and now - cached[0] < _CURRENCY_CACHE_TTL:
+        return cached[1]
+    try:
+        with httpx.Client(timeout=httpx.Timeout(10.0, connect=5.0)) as client:
+            response = client.get("https://open.er-api.com/v6/latest/" + base_currency)
+            response.raise_for_status()
+            data = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(status_code=502, detail={"code": "CURRENCY_PROVIDER_UNAVAILABLE", "message": "Exchange rates are temporarily unavailable. Please try again later."}) from exc
+    if data.get("result") != "success" or data.get("base_code") != base_currency or not isinstance(data.get("rates"), dict):
+        raise HTTPException(status_code=502, detail={"code": "CURRENCY_DATA_INVALID", "message": "The exchange-rate provider returned invalid data."})
+    _currency_rate_cache[base_currency] = (now, data)
+    return data
+
+
+@app.post("/v1/tools/currency-convert")
+def currency_convert_tool(payload: CurrencyConvertRequest):
+    """Convert using the provider's latest published daily reference rate."""
+    source = payload.from_currency.upper()
+    target = payload.to_currency.upper()
+    data = fetch_currency_rates(source)
+    rate = data["rates"].get(target)
+    if not isinstance(rate, (int, float)) or rate <= 0:
+        raise HTTPException(status_code=400, detail={"code": "UNSUPPORTED_CURRENCY", "message": "One or both currency codes are not supported."})
+    return {
+        "tool": "currency_converter",
+        "amount": payload.amount,
+        "from_currency": source,
+        "to_currency": target,
+        "exchange_rate": rate,
+        "converted_amount": round(payload.amount * rate, 6),
+        "rate_updated_utc": data.get("time_last_update_utc"),
+        "rate_source": "ExchangeRate-API Open Access (daily rates)",
+        "provider": "https://www.exchangerate-api.com",
     }
 
 

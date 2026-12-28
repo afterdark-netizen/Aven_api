@@ -350,7 +350,7 @@ def gemini_reply(message: str) -> str:
             status_code=503,
             detail={"code": "GEMINI_NOT_CONFIGURED", "message": "Gemini is not connected yet. Add GEMINI_API_KEY to the API environment to activate AVEN chat."},
         )
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     contents = [{"role": "user", "parts": [{"text": message}]}]
     system_instruction = {

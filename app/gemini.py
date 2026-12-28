@@ -34,7 +34,7 @@ def generate_reply(message: str, history: list[dict] | None = None) -> str:
             503,
         )
 
-    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     if not model or len(model) > 100:
         raise GeminiError("AI_MODEL_CONFIGURATION_INVALID", "AVEN's Gemini model setting is invalid.", 503)
 

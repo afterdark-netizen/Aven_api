@@ -282,8 +282,136 @@ def convert_tool(payload: ConvertRequest):
     return {"tool": "unit_converter", "value": payload.value, "from_unit": payload.from_unit, "to_unit": payload.to_unit, "result": result}
 
 
+
+_GEMINI_FUNCTIONS = [
+    {
+        "name": "calculate",
+        "description": "Evaluate a mathematical expression when the user asks for arithmetic, percentages, or a calculation.",
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {"expression": {"type": "STRING", "description": "A safe arithmetic expression, for example (480000 * 0.25)."}},
+            "required": ["expression"],
+        },
+    },
+    {
+        "name": "convert_units",
+        "description": "Convert a measurement between supported length, mass, volume, or temperature units.",
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "value": {"type": "NUMBER", "description": "The numeric value to convert."},
+                "from_unit": {"type": "STRING", "description": "The source unit, such as km, kg, or celsius."},
+                "to_unit": {"type": "STRING", "description": "The destination unit, such as miles, lb, or fahrenheit."},
+            },
+            "required": ["value", "from_unit", "to_unit"],
+        },
+    },
+    {
+        "name": "convert_currency",
+        "description": "Convert a money amount between ISO 4217 currencies using the latest published daily reference rate. Use when the user asks to convert money, for example dollars to naira.",
+        "parameters": {
+            "type": "OBJECT",
+            "properties": {
+                "amount": {"type": "NUMBER", "description": "The amount of money to convert."},
+                "from_currency": {"type": "STRING", "description": "Three-letter source currency code, such as USD."},
+                "to_currency": {"type": "STRING", "description": "Three-letter destination currency code, such as NGN."},
+            },
+            "required": ["amount", "from_currency", "to_currency"],
+        },
+    },
+]
+
+
+def _run_gemini_tool(name: str, args: dict) -> dict:
+    """Execute only AVEN-owned, explicitly allow-listed tools."""
+    try:
+        if name == "calculate":
+            payload = CalculateRequest.model_validate(args)
+            return {"result": calculate_expression(payload.expression)}
+        if name == "convert_units":
+            payload = ConvertRequest.model_validate(args)
+            return {"result": convert_units(payload.value, payload.from_unit, payload.to_unit)}
+        if name == "convert_currency":
+            payload = CurrencyConvertRequest.model_validate(args)
+            return currency_convert_tool(payload)
+    except (ValueError, TypeError) as exc:
+        return {"error": str(exc)}
+    except HTTPException as exc:
+        detail = exc.detail if isinstance(exc.detail, dict) else {"message": str(exc.detail)}
+        return {"error": detail.get("message", "The requested tool could not complete.")}
+    return {"error": "This tool is not available."}
+
+
+def gemini_reply(message: str) -> str:
+    """Ask Gemini to answer and optionally call AVEN's allow-listed tools."""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "GEMINI_NOT_CONFIGURED", "message": "Gemini is not connected yet. Add GEMINI_API_KEY to the API environment to activate AVEN chat."},
+        )
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    contents = [{"role": "user", "parts": [{"text": message}]}]
+    system_instruction = {
+        "parts": [{
+            "text": "You are AVEN, a helpful, accurate AI assistant. Use the supplied tools whenever a request requires arithmetic, unit conversion, or currency conversion. Never invent tool results or exchange rates. For currency conversions, state that rates are indicative daily reference rates and include the update date when available. If a tool reports an error, explain it plainly. Do not claim to have searched the web or accessed live information unless a tool actually did so."
+        }]
+    }
+    try:
+        with httpx.Client(timeout=httpx.Timeout(35.0, connect=8.0)) as client:
+            for _ in range(3):
+                response = client.post(
+                    url,
+                    params={"key": api_key},
+                    json={
+                        "systemInstruction": system_instruction,
+                        "contents": contents,
+                        "tools": [{"functionDeclarations": _GEMINI_FUNCTIONS}],
+                        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 1200},
+                    },
+                )
+                if response.status_code >= 400:
+                    raise HTTPException(
+                        status_code=502,
+                        detail={"code": "GEMINI_REQUEST_FAILED", "message": "AVEN could not get a response from Gemini. Check the API key, model setting, and free-tier quota."},
+                    )
+                data = response.json()
+                candidates = data.get("candidates") or []
+                if not candidates:
+                    raise HTTPException(status_code=502, detail={"code": "GEMINI_EMPTY_RESPONSE", "message": "Gemini returned an empty response. Please try again."})
+                model_content = candidates[0].get("content", {})
+                parts = model_content.get("parts", [])
+                calls = [part["functionCall"] for part in parts if isinstance(part, dict) and "functionCall" in part]
+                if not calls:
+                    answer = "\n".join(part.get("text", "") for part in parts if isinstance(part, dict) and part.get("text"))
+                    if answer.strip():
+                        return answer.strip()
+                    raise HTTPException(status_code=502, detail={"code": "GEMINI_EMPTY_RESPONSE", "message": "Gemini did not return a text answer. Please try again."})
+                contents.append(model_content)
+                function_responses = []
+                for call in calls:
+                    result = _run_gemini_tool(call.get("name", ""), call.get("args") or {})
+                    function_responses.append({
+                        "functionResponse": {
+                            "name": call.get("name", ""),
+                            "response": result,
+                        }
+                    })
+                contents.append({"role": "user", "parts": function_responses})
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=504, detail={"code": "GEMINI_TIMEOUT", "message": "AVEN took too long to get a response. Please try again."}) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(status_code=502, detail={"code": "GEMINI_CONNECTION_ERROR", "message": "AVEN could not connect to Gemini right now."}) from exc
+    raise HTTPException(status_code=502, detail={"code": "GEMINI_TOOL_LIMIT", "message": "AVEN reached its tool-call limit for this message. Please try a simpler request."})
+
+
 @app.post("/v1/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest):
+    if os.getenv("GEMINI_API_KEY", "").strip():
+        answer = gemini_reply(payload.message)
+        return ChatResponse(assistant=answer, status="generated", conversation_id=payload.conversation_id)
+
     if not MODEL_PATH.is_file():
         raise HTTPException(
             status_code=503,

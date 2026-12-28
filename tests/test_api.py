@@ -58,7 +58,7 @@ def test_tools_catalog_lists_active_tools():
     response = client.get("/v1/tools")
     assert response.status_code == 200
     tools = response.json()["data"]
-    assert [tool["id"] for tool in tools] == ["calculator", "unit_converter"]
+    assert [tool["id"] for tool in tools] == ["calculator", "unit_converter", "currency_converter"]
     assert all(tool["status"] == "active" for tool in tools)
     assert all(tool["endpoint"].startswith("/v1/tools/") for tool in tools)
 
@@ -127,3 +127,48 @@ def test_registration_requires_strong_password_length():
         json={"email": "user@example.com", "password": "short"},
     )
     assert response.status_code == 422
+
+
+
+def test_currency_converter_uses_daily_rate(monkeypatch):
+    from app import main as api
+
+    monkeypatch.setattr(api, "fetch_currency_rates", lambda base: {
+        "result": "success",
+        "base_code": base,
+        "rates": {"NGN": 1500.0},
+        "time_last_update_utc": "Mon, 28 Dec 2026 00:00:01 +0000",
+    })
+    response = client.post(
+        "/v1/tools/currency-convert",
+        json={"amount": 2, "from_currency": "usd", "to_currency": "ngn"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["converted_amount"] == 3000.0
+    assert body["exchange_rate"] == 1500.0
+    assert body["from_currency"] == "USD"
+    assert body["to_currency"] == "NGN"
+    assert body["rate_source"] == "ExchangeRate-API Open Access (daily rates)"
+
+
+def test_currency_converter_rejects_invalid_currency_code():
+    response = client.post(
+        "/v1/tools/currency-convert",
+        json={"amount": 10, "from_currency": "US", "to_currency": "NGN"},
+    )
+    assert response.status_code == 422
+
+
+def test_currency_converter_rejects_unsupported_currency(monkeypatch):
+    from app import main as api
+
+    monkeypatch.setattr(api, "fetch_currency_rates", lambda base: {
+        "result": "success", "base_code": base, "rates": {},
+    })
+    response = client.post(
+        "/v1/tools/currency-convert",
+        json={"amount": 10, "from_currency": "USD", "to_currency": "XYZ"},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "UNSUPPORTED_CURRENCY"

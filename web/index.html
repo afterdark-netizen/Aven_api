@@ -282,10 +282,16 @@
           await window.AVENAuth.saveMessage(currentChat, 'user', clean);
         } catch (_) { /* Keep local chat available if cloud sync is temporarily unavailable. */ }
       }
+      const previousHistory = currentChat.messages.slice(0, -2)
+        .filter(item => (item.role === 'user' || item.role === 'assistant') && !item.isError)
+        .slice(-12)
+        .map(item => ({role: item.role, content: item.text}));
+      const chatHeaders = {'Content-Type':'application/json'};
+      if (window.AVENAuth?.token) chatHeaders.Authorization = 'Bearer ' + window.AVENAuth.token;
       const response = await fetch(apiBase.replace(/\/$/, '') + '/v1/chat', {
         method: 'POST',
-        headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({message: clean, conversation_id: conversationId})
+        headers: chatHeaders,
+        body: JSON.stringify({message: clean, conversation_id: conversationId, history: previousHistory})
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {

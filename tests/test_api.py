@@ -54,10 +54,47 @@ def test_models_endpoint_reports_aven_transformer():
     assert model["architecture"] == "character-level decoder-only Transformer"
 
 
-def test_chat_explains_missing_checkpoint():
+def test_chat_explains_missing_gemini_configuration(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    from app.gemini import GeminiError
+    import app.main as main_module
+
+    def missing_key(message, history=None):
+        raise GeminiError(
+            "AI_PROVIDER_NOT_CONFIGURED",
+            "Add GEMINI_API_KEY to the backend environment.",
+            503,
+        )
+
+    monkeypatch.setattr(main_module, "generate_reply", missing_key)
     response = client.post("/v1/chat", json={"message": "Hello AVEN"})
     assert response.status_code == 503
-    assert response.json()["detail"]["code"] == "MODEL_NOT_CONFIGURED"
+    assert response.json()["detail"]["code"] == "AI_PROVIDER_NOT_CONFIGURED"
+
+
+def test_chat_uses_gemini_reply_and_history(monkeypatch):
+    import app.main as main_module
+    received = {}
+
+    def fake_reply(message, history=None):
+        received["message"] = message
+        received["history"] = history
+        return "Hello. I'm AVEN, powered by Gemini."
+
+    monkeypatch.setattr(main_module, "generate_reply", fake_reply)
+    response = client.post(
+        "/v1/chat",
+        json={
+            "message": "Who are you?",
+            "conversation_id": "test-conversation",
+            "history": [{"role": "user", "content": "Hello"}],
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["assistant"] == "Hello. I'm AVEN, powered by Gemini."
+    assert response.json()["conversation_id"] == "test-conversation"
+    assert received["message"] == "Who are you?"
+    assert received["history"] == [{"role": "user", "content": "Hello"}]
 
 
 def test_chat_rejects_empty_message():

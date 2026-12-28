@@ -172,6 +172,37 @@ def list_models():
     }
 
 
+@app.get("/v1/tools")
+def list_tools():
+    """Return the tools currently available through the AVEN API."""
+    return {
+        "data": [
+            {
+                "id": "calculator",
+                "name": "Calculator",
+                "description": "Evaluate safe arithmetic expressions.",
+                "endpoint": "/v1/tools/calculate",
+                "method": "POST",
+                "input": {"expression": "string"},
+                "status": "active",
+            },
+            {
+                "id": "unit_converter",
+                "name": "Unit converter",
+                "description": "Convert supported length, mass, volume, and temperature units.",
+                "endpoint": "/v1/tools/convert",
+                "method": "POST",
+                "input": {
+                    "value": "number",
+                    "from_unit": "string",
+                    "to_unit": "string",
+                },
+                "status": "active",
+            },
+        ]
+    }
+
+
 @app.post("/v1/tools/calculate")
 def calculate_tool(payload: CalculateRequest):
     """Safely calculate arithmetic without executing arbitrary code."""

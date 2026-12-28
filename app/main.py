@@ -11,6 +11,7 @@ from aven_engine.tools import calculate as calculate_expression, convert_units
 from app.auth import initialize_database, router as auth_router, current_user, User
 from app.conversations import router as conversations_router
 from app.voice_catalog import get_voice_catalog
+from app.gemini import GeminiError, generate_reply
 
 APP_VERSION = "0.4.0"
 MODEL_PATH = Path(os.getenv("AVEN_MODEL_PATH", "models/aven-tiny.pt"))
@@ -49,9 +50,15 @@ app.include_router(auth_router)
 app.include_router(conversations_router)
 
 
+class ChatTurn(BaseModel):
+    role: str = Field(pattern="^(user|assistant)$")
+    content: str = Field(min_length=1, max_length=6000)
+
+
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=8000)
     conversation_id: str | None = Field(default=None, max_length=128)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=20)
 
 
 class ChatResponse(BaseModel):
@@ -164,11 +171,13 @@ def list_models():
             {
                 "id": "aven-tiny-transformer",
                 "object": "model",
-                "status": "checkpoint_available" if MODEL_PATH.is_file() else "not_configured",
+                "status": "checkpoint_available" if MODEL_PATH.is_file() else "in_development",
                 "ownership": "AVEN",
                 "architecture": "character-level decoder-only Transformer",
             }
-        ]
+        ],
+        "assistant_provider": "gemini" if os.getenv("GEMINI_API_KEY") else "not_configured",
+        "provider_model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
     }
 
 
@@ -194,41 +203,15 @@ def convert_tool(payload: ConvertRequest):
 
 @app.post("/v1/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest):
-    if not MODEL_PATH.is_file():
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "code": "MODEL_NOT_CONFIGURED",
-                "message": (
-                    "AVEN's original model has not been trained yet. "
-                    "Train a checkpoint using the aven_engine training script."
-                ),
-            },
-        )
-
     try:
-        runtime = get_model_runtime()
-        if runtime is None:
-            raise HTTPException(
-                status_code=503,
-                detail={
-                    "code": "MODEL_NOT_CONFIGURED",
-                    "message": "AVEN could not load its model checkpoint.",
-                },
-            )
-        answer = runtime.reply(payload.message)
-    except ImportError as exc:
+        answer = generate_reply(
+            payload.message,
+            history=[turn.model_dump() for turn in payload.history],
+        )
+    except GeminiError as exc:
         raise HTTPException(
-            status_code=503,
-            detail={
-                "code": "MODEL_DEPENDENCY_MISSING",
-                "message": "Install requirements-model.txt to enable AVEN's model runtime.",
-            },
-        ) from exc
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail={"code": "MODEL_RUNTIME_ERROR", "message": str(exc)},
+            status_code=exc.status_code,
+            detail={"code": exc.code, "message": exc.message},
         ) from exc
 
     return ChatResponse(

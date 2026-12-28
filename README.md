@@ -48,7 +48,7 @@ Copy `.env.example` to `.env` and configure your environment. Never commit `.env
 | `AVEN_AUTH_SECRET` | Private random secret of at least 32 characters used to sign access tokens. |
 | `AVEN_MODEL_PATH` | Optional model checkpoint path. Defaults to `models/aven-tiny.pt`. |
 | `GEMINI_API_KEY` | Optional server-side Gemini API key. When set, Gemini powers chat and can automatically call AVEN tools. |
-| `GEMINI_MODEL` | Optional Gemini model ID. Defaults to `gemini-2.5-flash`. |
+| `GEMINI_MODEL` | Optional Gemini model ID. Defaults to `gemini-3.8-flash`. |
 
 Generate a signing secret locally:
 
@@ -148,7 +148,7 @@ For a backend deployment, configure these private environment variables in the h
 - `AVEN_AUTH_SECRET`: a randomly generated secret of at least 32 characters.
 - `AVEN_ALLOWED_ORIGINS`: the exact deployed frontend origin, for example `https://afterdark-netizen.github.io`.
 - `GEMINI_API_KEY`: optional Gemini API key, stored only in the backend hosting environment. Use Google AI Studio free-tier access if available and do not enable billing for this $0 setup.
-- `GEMINI_MODEL`: optional model override; defaults to `gemini-2.5-flash`.
+- `GEMINI_MODEL`: optional model override; defaults to `gemini-3.8-flash`.
 
 The included Render configuration specifies the free web-service plan where available. Provider plans, availability, and limits can change. A deployed health endpoint only confirms that the API process is responding; it does not confirm that account storage or the AI model is configured.
 

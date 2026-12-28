@@ -54,6 +54,15 @@ def test_models_endpoint_reports_aven_transformer():
     assert model["architecture"] == "character-level decoder-only Transformer"
 
 
+def test_tools_catalog_lists_active_tools():
+    response = client.get("/v1/tools")
+    assert response.status_code == 200
+    tools = response.json()["data"]
+    assert [tool["id"] for tool in tools] == ["calculator", "unit_converter"]
+    assert all(tool["status"] == "active" for tool in tools)
+    assert all(tool["endpoint"].startswith("/v1/tools/") for tool in tools)
+
+
 def test_chat_explains_missing_checkpoint():
     response = client.post("/v1/chat", json={"message": "Hello AVEN"})
     assert response.status_code == 503

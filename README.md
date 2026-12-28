@@ -47,6 +47,8 @@ Copy `.env.example` to `.env` and configure your environment. Never commit `.env
 | `DATABASE_URL` | PostgreSQL connection string for account storage. |
 | `AVEN_AUTH_SECRET` | Private random secret of at least 32 characters used to sign access tokens. |
 | `AVEN_MODEL_PATH` | Optional model checkpoint path. Defaults to `models/aven-tiny.pt`. |
+| `GEMINI_API_KEY` | Optional server-side Gemini API key. When set, Gemini powers chat and can automatically call AVEN tools. |
+| `GEMINI_MODEL` | Optional Gemini model ID. Defaults to `gemini-2.5-flash`. |
 
 Generate a signing secret locally:
 
@@ -91,7 +93,7 @@ Account endpoints require both a working `DATABASE_URL` and an `AVEN_AUTH_SECRET
 | --- | --- | --- |
 | `GET` | `/v1/models` | Report AVEN's model checkpoint status. |
 | `GET` | `/v1/voices` | Return AVEN's original voice design catalogue and audio-generation status. |
-| `POST` | `/v1/chat` | Generate a reply when the local model checkpoint is available. |
+| `POST` | `/v1/chat` | Generate a reply with Gemini when configured, otherwise use AVEN's local model checkpoint. |
 
 Example chat request:
 
@@ -102,9 +104,7 @@ Example chat request:
 }
 ```
 
-The chat endpoint currently accepts a message and optional client conversation ID. It does **not** yet save messages to the cloud or associate chat history with authenticated accounts. The web interface currently keeps conversation history in that browser's local storage.
-
-If the model checkpoint is missing, `POST /v1/chat` returns `503 MODEL_NOT_CONFIGURED`. Having authentication does not mean the AI model is ready.
+The chat endpoint accepts a message and optional client conversation ID. When `GEMINI_API_KEY` is configured on the backend, Gemini handles the response and can automatically invoke AVEN's allow-listed calculator, unit converter, and currency converter. The interface does not need tool buttons. If Gemini is not configured, the API falls back to AVEN's own local model checkpoint and returns `503 MODEL_NOT_CONFIGURED` if that checkpoint is missing. Chat history is still browser-local and is not yet supplied as model conversation context.
 
 ## AVEN's original model
 
@@ -147,6 +147,8 @@ For a backend deployment, configure these private environment variables in the h
 - `DATABASE_URL`: a PostgreSQL database connection string.
 - `AVEN_AUTH_SECRET`: a randomly generated secret of at least 32 characters.
 - `AVEN_ALLOWED_ORIGINS`: the exact deployed frontend origin, for example `https://afterdark-netizen.github.io`.
+- `GEMINI_API_KEY`: optional Gemini API key, stored only in the backend hosting environment. Use Google AI Studio free-tier access if available and do not enable billing for this $0 setup.
+- `GEMINI_MODEL`: optional model override; defaults to `gemini-2.5-flash`.
 
 The included Render configuration specifies the free web-service plan where available. Provider plans, availability, and limits can change. A deployed health endpoint only confirms that the API process is responding; it does not confirm that account storage or the AI model is configured.
 

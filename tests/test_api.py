@@ -172,3 +172,29 @@ def test_currency_converter_rejects_unsupported_currency(monkeypatch):
     )
     assert response.status_code == 400
     assert response.json()["detail"]["code"] == "UNSUPPORTED_CURRENCY"
+
+
+
+def test_chat_uses_gemini_when_configured(monkeypatch):
+    from app import main as api
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
+    monkeypatch.setattr(api, "gemini_reply", lambda message: "The answer is 42.")
+    response = client.post("/v1/chat", json={"message": "What is 6 times 7?"})
+    assert response.status_code == 200
+    assert response.json()["assistant"] == "The answer is 42."
+    assert response.json()["status"] == "generated"
+
+
+def test_gemini_tool_dispatcher_calculates_without_model_runtime():
+    from app.main import _run_gemini_tool
+
+    result = _run_gemini_tool("calculate", {"expression": "480000 * 0.25"})
+    assert result["result"] == 120000.0
+
+
+def test_gemini_tool_dispatcher_rejects_unknown_tools():
+    from app.main import _run_gemini_tool
+
+    result = _run_gemini_tool("delete_everything", {})
+    assert "error" in result

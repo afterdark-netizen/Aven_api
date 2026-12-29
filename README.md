@@ -254,3 +254,10 @@ Before account registration and cloud history can work in production, configure:
 The frontend keeps the short-lived access token in session storage. Users may need to sign in again after their browser session ends or their token expires. Token refresh and password recovery are not implemented yet.
 
 Cloud conversation sync is best-effort: the browser keeps its local conversation copy if the API or database is temporarily unavailable. Do not treat the current authentication flow as a finished security audit or launch-ready identity system.
+
+
+## Google sign-in
+
+AVEN supports Google Identity Services for web sign-in. Create an OAuth 2.0 **Web application** client in Google Cloud Console and add the frontend origin (for the current GitHub Pages site: `https://afterdark-netizen.github.io`) to **Authorized JavaScript origins**. No redirect URI is needed for the Google Identity Services button flow.
+
+Set `GOOGLE_CLIENT_ID` in the Railway API service variables to the generated client ID. The same value is served to the browser by `GET /v1/auth/google/config`; it is an OAuth client identifier, not a private API key. The backend verifies each Google ID token against that client ID before issuing an AVEN access token. Keep `GEMINI_API_KEY`, `DATABASE_URL`, and `AVEN_AUTH_SECRET` private in Railway.

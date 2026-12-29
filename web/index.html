@@ -285,7 +285,15 @@
       const response = await fetch(apiBase.replace(/\/$/, '') + '/v1/chat', {
         method: 'POST',
         headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({message: clean, conversation_id: conversationId})
+        body: JSON.stringify({
+          message: clean,
+          conversation_id: conversationId,
+          history: currentChat.messages
+            .filter(item => !item.isError && (item.role === 'user' || item.role === 'assistant'))
+            .filter((item, index, all) => !(index === all.length - 1 && item.role === 'assistant' && item.text === 'Connecting to AVEN…'))
+            .slice(-20)
+            .map(item => ({role:item.role, content:item.text}))
+        })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {

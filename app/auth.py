@@ -1,5 +1,6 @@
 import os
 import uuid
+import secrets
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 from typing import Generator
@@ -149,6 +150,45 @@ def login(payload: LoginRequest, db: Session = Depends(get_db)):
         expires_in=TOKEN_TTL_MINUTES * 60,
         user=UserResponse(id=user.id, email=user.email),
     )
+
+
+class GoogleLoginRequest(BaseModel):
+    credential: str = Field(min_length=20, max_length=10000)
+
+
+@router.get("/google/config")
+def google_config():
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    return {"client_id": client_id, "enabled": bool(client_id)}
+
+
+@router.post("/google", response_model=TokenResponse)
+def google_login(payload: GoogleLoginRequest, db: Session = Depends(get_db)):
+    client_id = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    if not client_id:
+        raise HTTPException(status_code=503, detail={"code": "GOOGLE_SIGN_IN_NOT_CONFIGURED", "message": "Google sign-in is not configured yet."})
+    try:
+        from google.auth.transport.requests import Request
+        from google.oauth2 import id_token
+        claims = id_token.verify_oauth2_token(payload.credential, Request(), client_id)
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail={"code": "GOOGLE_CREDENTIAL_INVALID", "message": "Google could not verify this sign-in. Please try again."}) from exc
+    email = str(claims.get("email", "")).strip().lower()
+    if not email or claims.get("email_verified") is not True:
+        raise HTTPException(status_code=401, detail={"code": "GOOGLE_EMAIL_UNVERIFIED", "message": "Use a Google account with a verified email address."})
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None:
+        user = User(email=email, password_hash=password_hash.hash(secrets.token_urlsafe(48)))
+        db.add(user)
+        try:
+            db.commit()
+            db.refresh(user)
+        except IntegrityError as exc:
+            db.rollback()
+            user = db.scalar(select(User).where(User.email == email))
+            if user is None:
+                raise HTTPException(status_code=409, detail={"code": "ACCOUNT_CREATE_FAILED", "message": "Could not create your AVEN account. Please try again."}) from exc
+    return TokenResponse(access_token=_issue_token(user), expires_in=TOKEN_TTL_MINUTES * 60, user=UserResponse(id=user.id, email=user.email))
 
 
 @router.get("/me", response_model=UserResponse)

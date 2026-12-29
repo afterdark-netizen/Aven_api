@@ -8,7 +8,7 @@
   let user = null;
 
   function apiBase() {
-    return (localStorage.getItem('aven_api_base') || 'https://aven-api-production-90e09858.up.railway.app').replace(/\\/$/, '');
+    return (localStorage.getItem('aven_api_base') || 'https://aven-api-production-90e09858.up.railway.app').replace(/\/$/, '');
   }
   function showFeedback(message, error = false) {
     const el = $('authFeedback');

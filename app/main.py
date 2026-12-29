@@ -1,3 +1,4 @@
+import logging
 import os
 import time
 from pathlib import Path
@@ -18,6 +19,7 @@ MODEL_PATH = Path(os.getenv("AVEN_MODEL_PATH", "models/aven-tiny.pt"))
 _runtime = None
 _currency_rate_cache: dict[str, tuple[float, dict]] = {}
 _CURRENCY_CACHE_TTL = 6 * 60 * 60
+logger = logging.getLogger("aven.gemini")
 
 
 def get_allowed_origins() -> list[str]:
@@ -363,7 +365,7 @@ def gemini_reply(message: str) -> str:
             for _ in range(3):
                 response = client.post(
                     url,
-                    params={"key": api_key},
+                    headers={"x-goog-api-key": api_key},
                     json={
                         "systemInstruction": system_instruction,
                         "contents": contents,
@@ -372,6 +374,12 @@ def gemini_reply(message: str) -> str:
                     },
                 )
                 if response.status_code >= 400:
+                    # Log only Google's response status/body. Never log the API key or request headers.
+                    logger.warning(
+                        "Gemini API rejected the request: status=%s body=%s",
+                        response.status_code,
+                        response.text[:1500],
+                    )
                     raise HTTPException(
                         status_code=502,
                         detail={"code": "GEMINI_REQUEST_FAILED", "message": "AVEN could not get a response from Gemini. Check the API key, model setting, and free-tier quota."},

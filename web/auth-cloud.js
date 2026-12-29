@@ -36,6 +36,52 @@
   function open() {
     setMode('login');
     modal.classList.add('open');
+    loadGoogleButton();
+  }
+  let googleInitialized = false;
+  async function loadGoogleButton() {
+    const host = $('googleSignIn');
+    if (!host || googleInitialized) return;
+    try {
+      const response = await fetch(apiBase() + '/v1/auth/google/config');
+      const config = await response.json();
+      if (!response.ok || !config.enabled || !config.client_id) {
+        host.textContent = 'Google sign-in setup pending';
+        return;
+      }
+      const render = () => {
+        if (!window.google?.accounts?.id) return;
+        window.google.accounts.id.initialize({
+          client_id: config.client_id,
+          callback: async result => {
+            try {
+              const login = await fetch(apiBase() + '/v1/auth/google', {
+                method:'POST', headers:{'Content-Type':'application/json'},
+                body:JSON.stringify({credential:result.credential})
+              });
+              const data = await login.json().catch(() => ({}));
+              if (!login.ok) throw new Error(data.detail?.message || 'Google sign-in failed.');
+              token = data.access_token; user = data.user;
+              sessionStorage.setItem('aven_access_token', token);
+              sessionStorage.setItem('aven_user', JSON.stringify(user));
+              updateButton(); modal.classList.remove('open');
+              document.dispatchEvent(new CustomEvent('aven:authenticated', {detail:{user}}));
+            } catch (error) { showFeedback(error.message || 'Google sign-in failed.', true); }
+          }
+        });
+        host.replaceChildren();
+        window.google.accounts.id.renderButton(host, {theme:'outline',size:'large',shape:'pill',text:'continue_with',width:280});
+        googleInitialized = true;
+      };
+      if (window.google?.accounts?.id) render();
+      else {
+        const script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true; script.defer = true; script.onload = render;
+        script.onerror = () => { host.textContent = 'Google sign-in could not load.'; };
+        document.head.append(script);
+      }
+    } catch (_) { host.textContent = 'Google sign-in is temporarily unavailable.'; }
   }
   $('authOpen')?.addEventListener('click', () => {
     if (token) {

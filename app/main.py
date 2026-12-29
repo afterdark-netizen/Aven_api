@@ -54,9 +54,15 @@ app.include_router(auth_router)
 app.include_router(conversations_router)
 
 
+class ChatHistoryMessage(BaseModel):
+    role: str = Field(pattern="^(user|assistant)$")
+    content: str = Field(min_length=1, max_length=12000)
+
+
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=8000)
     conversation_id: str | None = Field(default=None, max_length=128)
+    history: list[ChatHistoryMessage] = Field(default_factory=list, max_length=20)
 
 
 class ChatResponse(BaseModel):
@@ -344,7 +350,7 @@ def _run_gemini_tool(name: str, args: dict) -> dict:
     return {"error": "This tool is not available."}
 
 
-def gemini_reply(message: str) -> str:
+def gemini_reply(message: str, history: list[ChatHistoryMessage] | None = None) -> str:
     """Ask Gemini to answer and optionally call AVEN's allow-listed tools."""
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -354,10 +360,15 @@ def gemini_reply(message: str) -> str:
         )
     model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    contents = [{"role": "user", "parts": [{"text": message}]}]
+    contents = [
+        {"role": "model" if item.role == "assistant" else "user", "parts": [{"text": item.content}]}
+        for item in (history or [])[-20:]
+    ]
+    if not contents or contents[-1]["role"] != "user" or contents[-1]["parts"][0]["text"] != message:
+        contents.append({"role": "user", "parts": [{"text": message}]})
     system_instruction = {
         "parts": [{
-            "text": "You are AVEN, a helpful, accurate AI assistant. Use the supplied tools whenever a request requires arithmetic, unit conversion, or currency conversion. Never invent tool results or exchange rates. For currency conversions, state that rates are indicative daily reference rates and include the update date when available. If a tool reports an error, explain it plainly. Do not claim to have searched the web or accessed live information unless a tool actually did so."
+            "text": "You are AVEN, a thoughtful, capable AI assistant with a clear, warm, natural voice. You are not a generic chatbot. Maintain continuity with the conversation history, remember relevant details from earlier messages in this conversation, and answer follow-up questions in context. Be concise when appropriate and thorough when needed. Use the supplied tools whenever a request requires arithmetic, unit conversion, or currency conversion. Never invent tool results or exchange rates. For currency conversions, state that rates are indicative daily reference rates and include the update date when available. If a tool reports an error, explain it plainly. Do not claim to have searched the web or accessed live information unless a tool actually did so."
         }]
     }
     try:
@@ -417,7 +428,7 @@ def gemini_reply(message: str) -> str:
 @app.post("/v1/chat", response_model=ChatResponse)
 def chat(payload: ChatRequest):
     if os.getenv("GEMINI_API_KEY", "").strip():
-        answer = gemini_reply(payload.message)
+        answer = gemini_reply(payload.message, payload.history)
         return ChatResponse(assistant=answer, status="generated", conversation_id=payload.conversation_id)
 
     if not MODEL_PATH.is_file():

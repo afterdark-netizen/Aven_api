@@ -1,15 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
 <title id="title">AVEN orbital A mark</title>
+<style>
+  .orbit{transform-origin:128px 128px;animation:aven-orbit 18s linear infinite}
+  .orbit-highlight{transform-origin:128px 128px;animation:aven-orbit 18s linear infinite}
+  .star{transform-origin:128px 128px;animation:aven-star 2.8s ease-in-out infinite}
+  .rim{animation:aven-rim 4.5s ease-in-out infinite alternate}
+  @keyframes aven-orbit{to{transform:rotate(360deg)}}
+  @keyframes aven-star{0%,100%{opacity:.72;transform:scale(.88)}50%{opacity:1;transform:scale(1.13)}}
+  @keyframes aven-rim{from{stroke-opacity:.35}to{stroke-opacity:.9}}
+  @media(prefers-reduced-motion:reduce){.orbit,.orbit-highlight,.star,.rim{animation:none}}
+</style>
 <defs>
   <linearGradient id="metal" x1="30" y1="25" x2="220" y2="230" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#c9b7ff"/><stop offset="1" stop-color="#8050ff"/></linearGradient>
   <linearGradient id="violet" x1="20" y1="30" x2="230" y2="210" gradientUnits="userSpaceOnUse"><stop stop-color="#d9baff"/><stop offset=".5" stop-color="#9b45ff"/><stop offset="1" stop-color="#6425d9"/></linearGradient>
   <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<circle cx="128" cy="128" r="111" fill="#100b1d" stroke="#6e39bd" stroke-opacity=".55" stroke-width="2"/>
+<circle class="rim" cx="128" cy="128" r="111" fill="#100b1d" stroke="#9b5cff" stroke-opacity=".55" stroke-width="2"/>
 <circle cx="128" cy="128" r="98" fill="none" stroke="#9d60ff" stroke-opacity=".22" stroke-width="1.5"/>
 <path d="M51 190 119 43q4-9 10 0l76 147h-31l-49-100-45 100z" fill="url(#metal)" stroke="#f0e8ff" stroke-width="2" stroke-linejoin="round"/>
 <path d="m96 150 32-65 33 65h-25l-8-17-8 17z" fill="#171022"/>
-<path d="M26 128c40-59 154-78 207-25 25 25-7 53-42 62-52 14-123 3-158-14" fill="none" stroke="url(#violet)" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
-<path d="M26 128c40-59 154-78 207-25" fill="none" stroke="#f4eaff" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
-<path d="m128 104 5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#fff" filter="url(#glow)"/>
+<path class="orbit" d="M26 128c40-59 154-78 207-25 25 25-7 53-42 62-52 14-123 3-158-14" fill="none" stroke="url(#violet)" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+<path class="orbit-highlight" d="M26 128c40-59 154-78 207-25" fill="none" stroke="#f4eaff" stroke-opacity=".9" stroke-width="2" stroke-linecap="round"/>
+<path class="star" d="m128 104 5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#fff" filter="url(#glow)"/>
 </svg>

@@ -26,7 +26,10 @@
     .main{min-width:0;display:flex;flex-direction:column;min-height:100dvh}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px}.top-title{font-size:13px;color:#cbd3df}.top-actions{display:flex;gap:10px;align-items:center}.status{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);padding:7px 10px;border:1px solid var(--line);border-radius:99px}.dot{width:7px;height:7px;border-radius:50%;background:#d7a45e}.dot.online{background:var(--accent);box-shadow:0 0 9px #ad78ff88}.icon-btn{width:36px;height:36px;border:1px solid var(--line);background:var(--panel);color:#cbd3df;border-radius:10px}
     .content{width:min(900px,100%);margin:0 auto;padding:34px 28px 24px;display:flex;flex-direction:column;flex:1}.welcome{margin:auto 0 28px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--accent);font-weight:700}.welcome h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.045em;margin:13px 0 12px;font-weight:650}.welcome h1 span{color:var(--accent)}.welcome p{color:var(--muted);max-width:520px;margin:0;font-size:14px}
     .suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}.suggestion{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;text-align:left;color:var(--text);min-height:74px}.suggestion:hover{border-color:#7650aa;background:#1b1428}.suggestion strong{display:block;font-size:12px;margin-bottom:4px}.suggestion span{font-size:11px;color:var(--muted)}
-    .messages{display:flex;flex-direction:column;gap:20px;padding:10px 0 28px}.message{display:flex;gap:12px;align-items:flex-start;max-width:100%}.message.user{flex-direction:row-reverse}.message-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;background:#1c2718;color:var(--accent);font-size:12px;font-weight:800}.message.user .message-avatar{background:#202938;color:#cbd8f0}.bubble{max-width:min(690px,calc(100% - 45px));padding:12px 15px;border:1px solid var(--line);background:var(--panel);border-radius:4px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.message.user .bubble{background:#19212d;border-radius:14px 4px 14px 14px}.message.error .bubble{border-color:#693d42;color:#ffc2c2}.composer-wrap{position:sticky;bottom:0;padding-top:12px;background:linear-gradient(transparent,var(--bg) 18%)}.composer{border:1px solid #343e4d;background:#111720;border-radius:16px;padding:12px 13px 10px;box-shadow:0 12px 40px #0005}.composer textarea{width:100%;resize:none;min-height:52px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);padding:5px 3px;font-size:14px}.composer textarea::placeholder{color:#778396}.composer-foot{display:flex;align-items:center;justify-content:space-between}.hint{font-size:10px;color:#758195}.send{border:0;border-radius:10px;background:var(--accent);color:#11170d;font-weight:800;padding:9px 16px}.send:disabled{opacity:.45;cursor:not-allowed}.disclaimer{text-align:center;color:#657184;font-size:10px;padding:11px 0 0}
+    .messages{display:flex;flex-direction:column;gap:20px;padding:10px 0 28px}.message{display:flex;gap:12px;align-items:flex-start;max-width:100%}.message.user{flex-direction:row-reverse}.message-avatar{width:30px;height:30px;flex:0 0 30px;border-radius:10px;display:grid;place-items:center;background:#1c2718;color:var(--accent);font-size:12px;font-weight:800}.message.user .message-avatar{background:#202938;color:#cbd8f0}.bubble{max-width:min(690px,calc(100% - 45px));padding:12px 15px;border:1px solid var(--line);background:var(--panel);border-radius:4px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.message.user .bubble{background:#19212d;border-radius:14px 4px 14px 14px}.message.error .bubble{border-color:#693d42;color:#ffc2c2}.composer-wrap{position:sticky;bottom:0;padding-top:12px;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(transparent,var(--bg) 18%)}.composer{border:1px solid #343e4d;background:#111720;border-radius:16px;padding:12px 13px 10px;box-shadow:0 12px 40px #0005}.composer textarea{width:100%;resize:none;min-height:52px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);padding:5px 3px;font-size:14px}.composer textarea::placeholder{color:#778396}.composer-foot{display:flex;align-items:center;gap:9px}.composer-tools{display:flex;align-items:center;gap:7px;min-width:0}.composer-icon{width:38px;height:38px;flex:0 0 38px;border:1px solid var(--line);border-radius:50%;background:#171d28;color:#e7ddff;font-size:21px;display:grid;place-items:center}.temp-toggle{border:1px solid var(--line);border-radius:99px;padding:7px 10px;background:transparent;color:#aeb8c8;font-size:10px;white-space:nowrap}.temp-toggle.active{background:#281c3b;border-color:#8758bd;color:#f0e3ff}.hint{font-size:10px;color:#758195;min-width:0}.send{border:0;border-radius:10px;background:var(--accent);color:#11170d;font-weight:800;padding:9px 16px}.send:disabled{opacity:.45;cursor:not-allowed}.disclaimer{text-align:center;color:#657184;font-size:10px;padding:11px 0 0}
+    .attach-wrap{position:relative}.attach-menu{position:absolute;left:0;bottom:48px;width:205px;padding:7px;background:#151b25;border:1px solid #343044;border-radius:14px;box-shadow:0 16px 45px #0009;display:none;z-index:12}.attach-menu.open{display:block}.attach-option{width:100%;display:flex;align-items:center;gap:10px;padding:11px;border:0;border-radius:9px;background:transparent;color:#e8eaf0;text-align:left;font-size:12px}.attach-option:hover{background:#252033}.attach-option small{display:block;color:var(--muted);font-size:10px}.attachment-chip{display:none;margin:0 2px 9px;padding:7px 10px;border:1px solid #49365f;border-radius:10px;background:#1b1428;color:#e8d8ff;font-size:11px}.attachment-chip.show{display:flex;align-items:center;justify-content:space-between;gap:8px}.temporary-banner{display:none;margin:0 0 12px;padding:9px 12px;border:1px solid #63458a;border-radius:11px;background:#1a1227;color:#e5d6ff;font-size:11px}.temporary-banner.show{display:block}
+    .keyboard-open .composer-wrap{position:fixed;left:0;right:0;bottom:0;z-index:15;width:min(900px,100%);margin:0 auto;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:#090b10}
+    @media(max-width:720px){.composer-foot{gap:7px}.hint{display:none}.composer-tools{flex:1}.send{padding:10px 15px}.composer textarea{min-height:48px}}
     /* Quiet ambient motion and a compact assistant thinking indicator. */
     body::before,body::after{content:"";position:fixed;inset:-24%;pointer-events:none;z-index:0}
     body::before{background:radial-gradient(ellipse at 15% 24%,#873cff30 0%,transparent 38%),radial-gradient(ellipse at 82% 72%,#3d55a526 0%,transparent 42%),radial-gradient(ellipse at 48% 105%,#9a58c422 0%,transparent 36%);background-size:145% 145%;animation:aven-ambient 26s ease-in-out infinite alternate}
@@ -85,10 +88,13 @@
         </div>
       </div>
       <div class="messages" id="messages" aria-live="polite"></div>
-      <div class="composer-wrap">
+      <div class="composer-wrap" id="composer-wrap">
+        <div class="temporary-banner" id="temporaryBanner">◉ Temporary chat · This conversation won't be saved to chat history.</div>
         <form class="composer" id="chatForm">
+          <div class="attachment-chip" id="attachmentChip"><span id="attachmentName"></span><button type="button" id="removeAttachment">✕</button></div>
           <textarea id="prompt" rows="2" placeholder="Message AVEN..." aria-label="Message AVEN"></textarea>
-          <div class="composer-foot"><span class="hint">Enter for a new line · Ctrl + Enter to send</span><button class="send" id="sendBtn" type="submit">Send ↗</button></div>
+          <div class="composer-foot"><div class="composer-tools"><div class="attach-wrap"><button class="composer-icon" id="attachBtn" type="button" aria-label="Add attachment">＋</button><div class="attach-menu" id="attachMenu"><button class="attach-option" id="chooseFile" type="button">▤ &nbsp; Upload TXT, MD or CSV</button></div></div><button class="temp-toggle" id="temporaryToggle" type="button" aria-pressed="false">◉ Temporary</button></div><span class="hint">Enter for a new line · Ctrl + Enter to send</span><button class="send" id="sendBtn" type="submit">Send ↗</button></div>
+          <input id="attachmentInput" type="file" accept=".txt,.md,.markdown,.csv,text/plain,text/markdown,text/csv" hidden>
         </form>
         <div class="disclaimer">AVEN is evolving. Verify important information before acting on it.</div>
       </div>
@@ -144,6 +150,7 @@
   let conversationId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'aven-' + Date.now();
   let currentChat = {id:conversationId,title:'New conversation',updatedAt:Date.now(),messages:[]};
   let busy = false;
+  let temporaryChat = false, attachmentText = "", attachmentLabel = "";
 
   function persistHistory() {
     try { localStorage.setItem(HISTORY_KEY, JSON.stringify(chats.slice(0,30))); }
@@ -153,7 +160,7 @@
     setStatus(false, 'Storage nearly full');
   }
   function saveCurrentChat() {
-    if (!currentChat.messages.length) return;
+    if (temporaryChat || !currentChat.messages.length) return;
     currentChat.updatedAt = Date.now();
     const index = chats.findIndex(chat => chat.id === currentChat.id);
     if (index >= 0) chats[index] = currentChat;
@@ -186,6 +193,8 @@
   }
   function newConversation() {
     saveCurrentChat();
+    temporaryChat = false;
+    $("temporaryToggle").classList.remove("active"); $("temporaryToggle").setAttribute("aria-pressed","false"); $("temporaryBanner").classList.remove("show"); clearAttachment();
     conversationId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'aven-' + Date.now();
     currentChat = {id:conversationId,title:'New conversation',updatedAt:Date.now(),messages:[]};
     messages.replaceChildren();
@@ -262,7 +271,7 @@
         currentChat.title = text.length > 34 ? text.slice(0,34).trim() + '…' : text;
         $('topConversationTitle').textContent = currentChat.title;
       }
-      saveCurrentChat();
+      if (!temporaryChat) saveCurrentChat();
     }
     return bubble;
   }
@@ -282,7 +291,8 @@
     const clean = text.trim();
     if (!clean || busy) return;
     if (!apiBase) { openSettings(); addMessage('assistant', 'Before I can reply, connect me to your AVEN API using the settings button.'); return; }
-    addMessage('user', clean);
+    const outgoing = attachmentText ? clean + "\n\nAttached file (" + attachmentLabel + "):\n" + attachmentText : clean;
+    addMessage("user", clean);
     prompt.value = '';
     prompt.style.height = 'auto';
     busy = true; sendBtn.disabled = true;
@@ -291,7 +301,7 @@
     pending.setAttribute('aria-label', 'AVEN is thinking');
     pending.innerHTML = '<img class="thinking-spinner" src="aven-mark.svg" alt="" aria-hidden="true">';
     try {
-      if (window.AVENAuth?.token) {
+      if (!temporaryChat && window.AVENAuth?.token) {
         try {
           await window.AVENAuth.ensureConversation(currentChat, clean);
           await window.AVENAuth.saveMessage(currentChat, 'user', clean);
@@ -301,7 +311,7 @@
         method: 'POST',
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify({
-          message: clean,
+          message: outgoing,
           conversation_id: conversationId,
           history: currentChat.messages
             .filter(item => !item.isError && (item.role === 'user' || item.role === 'assistant'))
@@ -317,7 +327,7 @@
         throw new Error(message);
       }
       pending.textContent = data.assistant || 'The API returned an empty response.';
-      if (window.AVENAuth?.token && currentChat.cloudId) {
+      if (!temporaryChat && window.AVENAuth?.token && currentChat.cloudId) {
         try { await window.AVENAuth.saveMessage(currentChat, 'assistant', pending.textContent); } catch (_) {}
       }
       const last = currentChat.messages[currentChat.messages.length - 1];
@@ -349,6 +359,15 @@
     window.addEventListener('load', () => { navigator.serviceWorker.register('./service-worker.js', {scope:'./'}).catch(() => {}); });
   }
   $('chatForm').addEventListener('submit', e => { e.preventDefault(); sendMessage(prompt.value); });
+  function clearAttachment(){attachmentText="";attachmentLabel="";$("attachmentChip").classList.remove("show");$("attachmentName").textContent="";$("attachmentInput").value="";}
+  $("attachBtn").addEventListener("click",()=>{$("attachMenu").classList.toggle("open");});
+  $("chooseFile").addEventListener("click",()=>{$("attachMenu").classList.remove("open");$("attachmentInput").click();});
+  $("attachmentInput").addEventListener("change",async()=>{const file=$("attachmentInput").files&&$("attachmentInput").files[0];if(!file)return;if(file.size>1048576){clearAttachment();addMessage("assistant","That file is larger than 1 MB. Please choose a smaller text file.");return;}try{attachmentText=await file.text();attachmentLabel=file.name;$("attachmentName").textContent="▤ "+file.name;$("attachmentChip").classList.add("show");}catch(_){clearAttachment();addMessage("assistant","I couldn't read that file. Please try TXT, Markdown or CSV.");}});
+  $("removeAttachment").addEventListener("click",clearAttachment);
+  $("temporaryToggle").addEventListener("click",()=>{if(busy)return;if(!temporaryChat){saveCurrentChat();temporaryChat=true;conversationId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"aven-"+Date.now();currentChat={id:conversationId,title:"Temporary chat",updatedAt:Date.now(),messages:[]};messages.replaceChildren();welcome.style.display="none";$("topConversationTitle").textContent="Temporary chat";$("temporaryBanner").classList.add("show");$("temporaryToggle").classList.add("active");$("temporaryToggle").setAttribute("aria-pressed","true");}else{temporaryChat=false;newConversation();}});
+  function syncKeyboardLayout(){const vv=window.visualViewport;document.body.classList.toggle("keyboard-open",!!(vv&&window.innerHeight-vv.height>140&&document.activeElement===prompt));}
+  prompt.addEventListener("focus",()=>setTimeout(syncKeyboardLayout,100));prompt.addEventListener("blur",()=>document.body.classList.remove("keyboard-open"));
+  if(window.visualViewport){window.visualViewport.addEventListener("resize",syncKeyboardLayout);window.visualViewport.addEventListener("scroll",syncKeyboardLayout);}
   prompt.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('chatForm').requestSubmit(); } });
   prompt.addEventListener('input', () => { prompt.style.height = 'auto'; prompt.style.height = Math.min(prompt.scrollHeight,180) + 'px'; });
   document.querySelectorAll('[data-prompt]').forEach(button => button.addEventListener('click', () => { prompt.value = button.dataset.prompt; prompt.focus(); }));
